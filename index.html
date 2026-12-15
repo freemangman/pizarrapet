@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pizarra PET-TAC · Medicina Nuclear</title>
-  <!-- Fuentes de rotulador manuscrito limpio e Inter para controles (con fallback del sistema offline) -->
+  <title>Pizarra PET-TAC - Medicina Nuclear</title>
+  <!-- Fuentes de rotulador manuscrito limpio e Inter para interfaz -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -12,16 +12,13 @@
   <style>
     :root {
       --marker-blue: #1d4ed8;
-      --marker-black: #1e293b;
+      --marker-black: #0f172a;
       --marker-red: #dc2626;
       --marker-green: #15803d;
       --marker-purple: #6d28d9;
 
       --board-bg: #ffffff;
-      --board-grid: rgba(148, 163, 184, 0.12);
-      --frame-light: #e2e8f0;
-      --frame-mid: #cbd5e1;
-      --frame-dark: #94a3b8;
+      --board-grid: rgba(148, 163, 184, 0.13);
 
       --font-marker: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
       --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -40,23 +37,25 @@
       background-size: 20px 20px;
       color: var(--marker-black);
       min-height: 100vh;
-      padding: 0.6rem;
+      padding: 0.45rem;
+      padding-bottom: 5.5rem;
     }
 
     @media (min-width: 768px) {
       body {
-        padding: 1.1rem;
+        padding: 1rem;
+        padding-bottom: 5rem;
       }
     }
 
     /* =========================================================================
-       MARCO DE ALUMINIO CEPILLADO Y SUPERFICIE DE PIZARRA BLANCA VELLEDA
+       MARCO METÁLICO PLATEADO Y SUPERFICIE DE PIZARRA BLANCA MAGNÉTICA
        ========================================================================= */
     .whiteboard-frame {
-      max-width: 1580px;
+      max-width: 1640px;
       margin: 0 auto;
       background: linear-gradient(145deg, #f8fafc 0%, #cbd5e1 35%, #94a3b8 70%, #e2e8f0 100%);
-      padding: 10px;
+      padding: 9px;
       border-radius: 16px;
       box-shadow:
         0 18px 38px rgba(15, 23, 42, 0.28),
@@ -67,12 +66,11 @@
 
     @media (min-width: 768px) {
       .whiteboard-frame {
-        padding: 16px;
+        padding: 15px;
         border-radius: 20px;
       }
     }
 
-    /* Tornillos esquineros de aluminio */
     .corner-screw {
       position: absolute;
       width: 11px;
@@ -90,7 +88,7 @@
     .whiteboard-surface {
       background-color: var(--board-bg);
       background-image:
-        radial-gradient(ellipse at 18% 12%, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.4) 55%, rgba(241,245,249,0.7) 100%),
+        radial-gradient(ellipse at 18% 12%, rgba(255,255,255,0.96) 0%, rgba(248,250,252,0.45) 55%, rgba(241,245,249,0.75) 100%),
         linear-gradient(to right, var(--board-grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--board-grid) 1px, transparent 1px);
       background-size: 100% 100%, 28px 28px, 28px 28px;
@@ -104,22 +102,87 @@
 
     @media (min-width: 768px) {
       .whiteboard-surface {
-        padding: 1.25rem 1.4rem;
+        padding: 1.2rem 1.35rem;
       }
     }
 
     /* =========================================================================
-       CABECERA DE PIZARRA + IMANES + POST-IT DE NOTAS DEL TURNO
+       CAPA DE DIBUJO A MANO ALZADA (HTML5 CANVAS SUPERPUESTO)
+       ========================================================================= */
+    .board-drawable-zone {
+      position: relative;
+    }
+
+    #freehandCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    #freehandCanvas.drawing-active {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #freehandCanvas.eraser-active {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: none;
+    }
+
+    .eraser-cursor-ring {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border: 2px solid #0f172a;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 90;
+      display: none;
+      box-shadow: 0 0 0 1px #fff;
+    }
+
+    .drawing-mode-pill {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      border: 2px solid #38bdf8;
+    }
+
+    .drawing-mode-pill.visible {
+      display: flex;
+    }
+
+    /* =========================================================================
+       CABECERA DE PIZARRA + RELOJ DIGITAL + UTILIDADES
        ========================================================================= */
     .board-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 3px solid #1e293b;
-      margin-bottom: 1rem;
+      gap: 0.75rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 3px solid #0f172a;
+      margin-bottom: 0.95rem;
     }
 
     .board-title-area {
@@ -131,33 +194,33 @@
 
     .board-main-title {
       font-family: var(--font-marker);
-      font-size: clamp(1.55rem, 3.2vw, 2.2rem);
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
       color: var(--marker-black);
       letter-spacing: 0.02em;
       line-height: 1.05;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .clock-magnet {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.5rem;
       background: #0f172a;
       color: #38bdf8;
-      padding: 0.35rem 0.75rem;
+      padding: 0.38rem 0.85rem;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 1.05rem;
       font-variant-numeric: tabular-nums;
       box-shadow: 0 3px 6px rgba(15, 23, 42, 0.22);
       border: 2px solid #475569;
     }
 
     .clock-pulse {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #22c55e;
       animation: blink 1.8s infinite;
@@ -168,7 +231,6 @@
       50% { opacity: 0.25; }
     }
 
-    /* Barra de herramientas con estética de imanes */
     .magnet-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -180,8 +242,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.38rem;
-      padding: 0.5rem 0.8rem;
+      gap: 0.35rem;
+      padding: 0.48rem 0.8rem;
       border-radius: 9px;
       font-family: var(--font-ui);
       font-size: 0.82rem;
@@ -233,30 +295,32 @@
     }
 
     .btn-sm {
-      padding: 0.32rem 0.6rem;
+      padding: 0.3rem 0.58rem;
       font-size: 0.76rem;
       min-height: 32px;
       border-radius: 7px;
     }
 
-    /* Post-it imantado para notas rápidas del turno */
+    /* =========================================================================
+       TARJETAS DE ESTADO + POST-IT ADHESIVO CON IMÁN ROJO
+       ========================================================================= */
     .top-widgets-row {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.85rem;
-      margin-bottom: 1rem;
+      gap: 0.8rem;
+      margin-bottom: 0.95rem;
     }
 
     @media (min-width: 960px) {
       .top-widgets-row {
-        grid-template-columns: 1fr 310px;
+        grid-template-columns: 1fr 330px;
       }
     }
 
     .status-strip {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     @media (min-width: 640px) {
@@ -269,7 +333,7 @@
       background: #f8fafc;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
-      padding: 0.6rem 0.75rem;
+      padding: 0.58rem 0.72rem;
       position: relative;
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
@@ -295,9 +359,9 @@
 
     .stat-val {
       font-family: var(--font-marker);
-      font-size: 1.25rem;
+      font-size: 1.32rem;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
       margin-top: 2px;
     }
 
@@ -307,15 +371,14 @@
       margin-top: 2px;
     }
 
-    /* Post-it amarillo con imán rojo */
     .postit-note {
       background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
       border: 1px solid #eab308;
       border-radius: 4px 4px 14px 4px;
-      padding: 0.6rem 0.75rem 0.5rem;
+      padding: 0.55rem 0.75rem 0.45rem;
       box-shadow: 2px 4px 10px rgba(15, 23, 42, 0.12);
       position: relative;
-      transform: rotate(-0.5deg);
+      transform: rotate(-0.4deg);
     }
 
     .postit-magnet {
@@ -336,7 +399,7 @@
       font-weight: 800;
       text-transform: uppercase;
       color: #854d0e;
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.2rem;
       display: flex;
       justify-content: space-between;
     }
@@ -346,8 +409,8 @@
       border: none;
       background: transparent;
       font-family: var(--font-marker);
-      font-size: 1.05rem;
-      color: #1e293b;
+      font-size: 1.12rem;
+      color: #0f172a;
       resize: none;
       outline: none;
       line-height: 1.25;
@@ -355,28 +418,58 @@
     }
 
     /* =========================================================================
-       PANEL PLEGABLE MOBILE-FIRST: NUEVO PACIENTE / BUSCAR HUECO
+       PANEL PLEGABLE + BOTÓN FLOTANTE MÓVIL "+ APUNTAR PACIENTE"
        ========================================================================= */
     .drawer-toggle-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #eff6ff;
-      border: 2px dashed #3b82f6;
-      border-radius: 12px;
-      padding: 0.65rem 0.9rem;
-      margin-bottom: 0.85rem;
-      cursor: pointer;
-      user-select: none;
+      display: none;
     }
 
-    .drawer-toggle-bar:hover {
-      background: #dbeafe;
+    @media (min-width: 768px) {
+      .drawer-toggle-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #eff6ff;
+        border: 2px dashed #3b82f6;
+        border-radius: 12px;
+        padding: 0.6rem 0.9rem;
+        margin-bottom: 0.85rem;
+        cursor: pointer;
+        user-select: none;
+      }
+      .drawer-toggle-bar:hover {
+        background: #dbeafe;
+      }
+    }
+
+    .mobile-fab-add {
+      position: fixed;
+      bottom: 4.1rem;
+      right: 0.9rem;
+      z-index: 65;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 0.75rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-fab-add {
+        display: none;
+      }
     }
 
     .drawer-title {
       font-family: var(--font-marker);
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       color: var(--marker-blue);
       display: flex;
       align-items: center;
@@ -385,11 +478,13 @@
 
     .form-panel {
       background: #f8fafc;
-      border: 2px solid #cbd5e1;
+      border: 2px solid #94a3b8;
       border-radius: 12px;
       padding: 0.95rem;
       margin-bottom: 1.1rem;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+      position: relative;
+      z-index: 35;
     }
 
     .form-panel.collapsed {
@@ -404,7 +499,7 @@
 
     @media (min-width: 768px) {
       .form-grid {
-        grid-template-columns: 1.1fr 0.7fr 1.4fr 1.1fr;
+        grid-template-columns: 1.1fr 0.75fr 1.45fr 1.15fr;
         align-items: end;
       }
     }
@@ -426,7 +521,7 @@
       padding: 0.55rem 0.7rem;
       border: 1.5px solid #94a3b8;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-family: var(--font-ui);
       font-weight: 600;
       background: #ffffff;
@@ -462,7 +557,7 @@
 
     @media (min-width: 900px) {
       .form-sub-row {
-        grid-template-columns: 1.2fr 1.3fr auto;
+        grid-template-columns: 1.25fr 1.3fr auto;
         align-items: center;
       }
     }
@@ -497,6 +592,56 @@
       accent-color: #dc2626;
     }
 
+    .late-config-panel {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    .late-config-panel.visible {
+      display: block;
+    }
+
+    .late-config-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      .late-config-grid {
+        grid-template-columns: 1.3fr 1.1fr;
+      }
+    }
+
+    .quick-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .q-pill {
+      background: #ffffff;
+      border: 1px solid #f43f5e;
+      color: #9f1239;
+      border-radius: 6px;
+      padding: 0.22rem 0.52rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .q-pill:hover,
+    .q-pill.active {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
     .manual-box {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -514,7 +659,7 @@
       }
     }
 
-    /* Caja de VISTA PREVIA DEL NUEVO PACIENTE (diferenciada de las alarmas de pizarra) */
+    /* Vista previa diferenciada del nuevo paciente antes de guardar */
     .draft-preview-banner {
       margin-top: 0.75rem;
       padding: 0.65rem 0.85rem;
@@ -546,21 +691,27 @@
     }
 
     /* =========================================================================
-       ALERTAS REALES EN LA PIZARRA
+       ALERTAS REALES DE SOLAPAMIENTO EN LA PIZARRA
        ========================================================================= */
     .board-alert {
       background: #fef2f2;
-      border: 2px solid #dc2626;
+      border: 2.5px solid #dc2626;
       border-radius: 10px;
       padding: 0.75rem 0.95rem;
       margin-bottom: 1rem;
       color: #991b1b;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      animation: alertPulse 2.2s infinite;
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.08); }
     }
 
     .board-alert-title {
       font-weight: 800;
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       margin-bottom: 0.25rem;
       display: flex;
       align-items: center;
@@ -568,37 +719,38 @@
     }
 
     /* =========================================================================
-       PIZARRA PRINCIPAL CON 4 FILAS FIJAS (BOX 1 - BOX 4) Y CINTA NEGRA PUNTEADA
+       TABLA PRINCIPAL DE PIZARRA (4 BOXES FIJOS + SEPARADORES PUNTEADOS)
+       Columnas: BOX | PACIENTE/PROTOCOLO | INYECCIÓN | 1ª IMAGEN | 2ª IMAGEN/TARDÍA | ESTADO | ACCIONES
        ========================================================================= */
     .physical-board-wrapper {
-      border: 3px solid #1e293b;
+      border: 3px solid #0f172a;
       border-radius: 8px;
       overflow: hidden;
       background: #ffffff;
       margin-bottom: 1.25rem;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
     }
 
     .physical-board-head {
       display: none;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 980px) {
       .physical-board-head {
         display: grid;
-        grid-template-columns: 95px 1.5fr 95px 1.25fr 1.25fr 185px;
+        grid-template-columns: 78px 1.35fr 118px 1.15fr 1.15fr 135px 155px;
         background: #f8fafc;
-        border-bottom: 4px dashed #1e293b;
+        border-bottom: 4px dashed #0f172a;
         font-family: var(--font-marker);
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         font-weight: 700;
         color: var(--marker-black);
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
       }
 
       .physical-board-head div {
-        padding: 0.55rem 0.75rem;
-        border-right: 3px dashed #1e293b;
+        padding: 0.55rem 0.55rem;
+        border-right: 3px dashed #0f172a;
         text-align: center;
       }
 
@@ -611,10 +763,9 @@
       }
     }
 
-    /* Cada fila de BOX (1 a 4) separada por cinta negra punteada */
     .box-slot-row {
-      border-bottom: 4px dashed #1e293b;
-      min-height: 86px;
+      border-bottom: 4px dashed #0f172a;
+      min-height: 92px;
       display: grid;
       grid-template-columns: 1fr;
       position: relative;
@@ -626,46 +777,50 @@
     }
 
     .box-slot-row.is-active-machine {
-      background: rgba(220, 252, 231, 0.45);
+      background: rgba(220, 252, 231, 0.55);
     }
 
     .box-slot-row.has-conflict {
-      background: rgba(254, 226, 226, 0.55);
+      background: rgba(254, 226, 226, 0.65);
     }
 
-    @media (min-width: 820px) {
+    .box-slot-row.is-completed {
+      background: #f8fafc;
+      opacity: 0.72;
+    }
+
+    @media (min-width: 980px) {
       .box-slot-row {
-        grid-template-columns: 95px 1.5fr 95px 1.25fr 1.25fr 185px;
+        grid-template-columns: 78px 1.35fr 118px 1.15fr 1.15fr 135px 155px;
         align-items: stretch;
       }
     }
 
     .board-cell {
-      padding: 0.55rem 0.75rem;
+      padding: 0.55rem 0.65rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 980px) {
       .board-cell {
-        border-right: 3px dashed #1e293b;
+        border-right: 3px dashed #0f172a;
       }
       .board-cell:last-child {
         border-right: none;
       }
     }
 
-    /* Número de BOX grande estilo rotulador negro */
     .box-number-cell {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      background: rgba(241, 245, 249, 0.65);
+      background: rgba(241, 245, 249, 0.75);
       border-bottom: 1px dashed #cbd5e1;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 980px) {
       .box-number-cell {
         flex-direction: column;
         justify-content: center;
@@ -677,34 +832,33 @@
 
     .box-num-big {
       font-family: var(--font-marker);
-      font-size: 2rem;
+      font-size: 2.15rem;
       font-weight: 700;
       color: var(--marker-black);
       line-height: 1;
     }
 
     .box-num-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       color: #64748b;
     }
 
-    /* Texto manuscrito de rotulador en la pizarra */
     .marker-patient-name {
       font-family: var(--font-marker);
-      font-size: 1.65rem;
+      font-size: 1.8rem;
       color: var(--marker-blue);
-      line-height: 1.1;
+      line-height: 1.08;
       word-break: break-word;
     }
 
     .marker-time-big {
       font-family: var(--font-marker);
-      font-size: 1.5rem;
+      font-size: 1.62rem;
       color: var(--marker-blue);
-      line-height: 1.15;
-      letter-spacing: 0.02em;
+      line-height: 1.12;
+      letter-spacing: 0.01em;
     }
 
     .marker-time-red {
@@ -715,45 +869,155 @@
       color: var(--marker-green);
     }
 
+    .clickable-phase2 {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 2px 6px;
+      transition: background 0.15s;
+    }
+
+    .clickable-phase2:hover {
+      background: #fef2f2;
+      box-shadow: inset 0 0 0 1.5px #fca5a5;
+    }
+
+    /* Modal rápido de configuración de Imagen Tardía sobre la marcha */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 1.15rem;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-marker);
+      font-size: 1.45rem;
+      color: var(--marker-red);
+    }
+
+    /* Controles rápidos -5' / +5' en la columna INYECCIÓN */
+    .inj-cell-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nudge-mini-row {
+      display: flex;
+      gap: 4px;
+      opacity: 0.85;
+      transition: opacity 0.15s;
+    }
+
+    .box-slot-row:hover .nudge-mini-row,
+    .nudge-mini-row:focus-within {
+      opacity: 1;
+    }
+
+    .nudge-chip {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .nudge-chip:hover {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+
+    /* Botón de estado cíclico de 1 toque */
+    .flow-status-btn {
+      border-radius: 999px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      width: 100%;
+      transition: transform 0.1s;
+    }
+
+    .flow-status-btn:active {
+      transform: scale(0.97);
+    }
+
+    .st-wait { background: #f1f5f9; border-color: #94a3b8; color: #334155; }
+    .st-box { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+    .st-machine { background: #15803d; border-color: #14532d; color: #ffffff; box-shadow: 0 2px 6px rgba(21,128,61,0.35); }
+    .st-done { background: #e2e8f0; border-color: #64748b; color: #475569; text-decoration: line-through; }
+
     .proto-badge {
       display: inline-block;
       font-family: var(--font-ui);
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.15rem 0.48rem;
+      padding: 0.14rem 0.45rem;
       border-radius: 6px;
       margin-top: 3px;
       width: fit-content;
     }
 
     .badge-fdg { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    .badge-psma { background: #f3e8ff; color: #5b21b6; border: 1px solid #d8b4fe; }
+    .badge-psma { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .badge-colina { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .badge-otros { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-otros { background: #f1f5f9; color: #0f172a; border: 1px solid #94a3b8; }
 
     .mobile-times-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.4rem;
-      margin-top: 0.4rem;
-      padding-top: 0.4rem;
+      margin-top: 0.35rem;
+      padding-top: 0.35rem;
       border-top: 1px dashed #e2e8f0;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 980px) {
       .mobile-times-grid {
         display: contents;
       }
     }
 
     .time-block-inner {
-      text-align: left;
-    }
-
-    @media (min-width: 820px) {
-      .time-block-inner {
-        text-align: center;
-      }
+      text-align: center;
     }
 
     .mobile-col-lbl {
@@ -764,7 +1028,7 @@
       color: #64748b;
     }
 
-    @media (min-width: 820px) {
+    @media (min-width: 980px) {
       .mobile-col-lbl {
         display: none;
       }
@@ -772,7 +1036,7 @@
 
     .empty-box-hint {
       font-family: var(--font-marker);
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       color: #94a3b8;
       display: flex;
       align-items: center;
@@ -782,7 +1046,7 @@
     }
 
     /* =========================================================================
-       CRONOGRAMA VISUAL HORIZONTAL (MÁQUINA + 4 BOXES)
+       CRONOGRAMA VISUAL HORIZONTAL (MÁQUINA + BOX 1..4)
        ========================================================================= */
     .timeline-section {
       border: 2px solid #cbd5e1;
@@ -802,8 +1066,29 @@
 
     .timeline-title {
       font-family: var(--font-marker);
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       color: var(--marker-black);
+    }
+
+    .timeline-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1.5px solid;
     }
 
     .timeline-scroll {
@@ -815,7 +1100,7 @@
     }
 
     .timeline-grid {
-      min-width: 920px;
+      min-width: 960px;
       position: relative;
     }
 
@@ -827,8 +1112,8 @@
     }
 
     .tl-resource-col {
-      width: 120px;
-      min-width: 120px;
+      width: 122px;
+      min-width: 122px;
       padding: 0 0.55rem;
       display: flex;
       align-items: center;
@@ -851,8 +1136,8 @@
       top: 0;
       bottom: 0;
       border-left: 1px solid #cbd5e1;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 800;
       color: #475569;
       padding: 6px 0 0 4px;
       font-variant-numeric: tabular-nums;
@@ -869,7 +1154,7 @@
     }
 
     .tl-lane.machine-lane {
-      height: 58px;
+      height: 60px;
       background: #f0f9ff;
     }
 
@@ -892,7 +1177,7 @@
       bottom: 5px;
       border-radius: 6px;
       padding: 2px 6px;
-      font-size: 0.73rem;
+      font-size: 0.75rem;
       font-weight: 700;
       border: 1.5px solid;
       overflow: hidden;
@@ -917,11 +1202,18 @@
       opacity: 0.88;
     }
 
+    /* Borde rojo parpadeante si hay solapamiento real */
     .tl-block.conflict-block {
       background: repeating-linear-gradient(45deg, #fee2e2, #fee2e2 6px, #fecaca 6px, #fecaca 12px) !important;
-      border-color: #dc2626 !important;
+      border: 2.5px solid #dc2626 !important;
       color: #991b1b !important;
       z-index: 12;
+      animation: blinkConflictBorder 1s infinite alternate;
+    }
+
+    @keyframes blinkConflictBorder {
+      from { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.75); border-color: #dc2626; }
+      to { box-shadow: 0 0 8px 2px rgba(220, 38, 38, 0.45); border-color: #ffffff; }
     }
 
     .now-marker {
@@ -947,58 +1239,84 @@
     }
 
     /* =========================================================================
-       BANDEJA INFERIOR DE ROTULADORES Y BORRADOR DE FIELTRO
+       BANDEJA INFERIOR INTERACTIVA DE ROTULADORES Y BORRADOR DE FIELTRO
        ========================================================================= */
-    .marker-tray {
-      margin: 0.85rem auto 0;
-      max-width: 680px;
-      height: 22px;
+    .marker-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
       background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
-      border-radius: 0 0 12px 12px;
-      box-shadow: 0 5px 10px rgba(15, 23, 42, 0.22);
+      border: 2px solid #64748b;
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.28);
+      padding: 0.45rem 0.85rem 0.55rem;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 1.2rem;
-      padding: 0 1.5rem;
-      position: relative;
+      gap: 0.45rem;
+      max-width: 98vw;
+      overflow-x: auto;
     }
 
-    .pen-prop {
-      height: 9px;
-      width: 85px;
-      border-radius: 4px;
-      box-shadow: 0 2px 3px rgba(0,0,0,0.3);
-      position: relative;
-      top: -5px;
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.65rem;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.12);
     }
 
-    .pen-blue { background: linear-gradient(90deg, #1d4ed8 0%, #1d4ed8 25%, #f8fafc 26%, #f8fafc 92%, #1d4ed8 93%); }
-    .pen-red { background: linear-gradient(90deg, #dc2626 0%, #dc2626 25%, #f8fafc 26%, #f8fafc 92%, #dc2626 93%); }
-    .pen-black { background: linear-gradient(90deg, #1e293b 0%, #1e293b 25%, #f8fafc 26%, #f8fafc 92%, #1e293b 93%); }
-    .pen-green { background: linear-gradient(90deg, #15803d 0%, #15803d 25%, #f8fafc 26%, #f8fafc 92%, #15803d 93%); }
+    .tool-chip:hover {
+      transform: translateY(-2px);
+    }
 
-    .eraser-prop {
+    .tool-chip.active {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.32);
+    }
+
+    .pen-cap {
+      width: 14px;
       height: 14px;
-      width: 62px;
-      background: linear-gradient(180deg, #334155 0%, #0f172a 70%, #94a3b8 71%, #cbd5e1 100%);
-      border-radius: 4px 4px 2px 2px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.35);
-      position: relative;
-      top: -6px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1.5px solid rgba(255,255,255,0.85);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .dock-sep {
+      width: 2px;
+      height: 24px;
+      background: #64748b;
+      opacity: 0.45;
+      margin: 0 0.15rem;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 1.2rem;
+      top: 1rem;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(-16px);
       background: #0f172a;
       color: #ffffff;
-      padding: 0.65rem 1.1rem;
+      padding: 0.65rem 1.15rem;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 700;
       box-shadow: 0 10px 25px rgba(0,0,0,0.28);
       opacity: 0;
@@ -1019,12 +1337,28 @@
     @media print {
       body { background: #fff; padding: 0; }
       .whiteboard-frame { box-shadow: none; background: #fff; padding: 0; }
-      .magnet-toolbar, .drawer-toggle-bar, #formPanel, .marker-tray, .corner-screw, .no-print { display: none !important; }
+      .magnet-toolbar, .drawer-toggle-bar, #formPanel, .marker-dock, .mobile-fab-add, .corner-screw, .nudge-mini-row, .no-print { display: none !important; }
       .whiteboard-surface { border: none; box-shadow: none; padding: 0; }
     }
   </style>
 </head>
 <body>
+
+  <!-- Indicador superior cuando está activo el modo dibujo a mano alzada -->
+  <div class="drawing-mode-pill" id="drawingModePill">
+    <span id="drawingModeText">🖊️ Modo Rotulador Activo</span>
+    <button type="button" class="btn btn-sm" style="min-height:26px; padding:2px 8px;" onclick="setTool('pointer')">
+      Volver a Puntero (Clics)
+    </button>
+  </div>
+
+  <!-- Aro visual del borrador de tinta -->
+  <div class="eraser-cursor-ring" id="eraserCursorRing"></div>
+
+  <!-- Botón flotante grande en móvil para apuntar paciente -->
+  <button type="button" class="mobile-fab-add no-print" onclick="openMobileAdd()">
+    <span>➕ Apuntar Paciente</span>
+  </button>
 
   <div class="whiteboard-frame">
     <span class="corner-screw screw-tl"></span>
@@ -1037,15 +1371,15 @@
       <!-- CABECERA DE PIZARRA -->
       <header class="board-header">
         <div class="board-title-area">
-          <h1 class="board-main-title">☢️ Pizarra PET-TAC · Sala</h1>
-          <div class="clock-magnet" title="Reloj de sala">
+          <h1 class="board-main-title">☢️ Pizarra PET-TAC · Medicina Nuclear</h1>
+          <div class="clock-magnet" title="Reloj digital en tiempo real">
             <span class="clock-pulse"></span>
             <span id="liveClock">--:--:--</span>
           </div>
         </div>
 
         <div class="magnet-toolbar">
-          <label class="btn btn-sm" style="cursor:default;" title="Margen de cambio de camilla entre pacientes">
+          <label class="btn btn-sm" style="cursor:default;" title="Margen de limpieza/cambio de camilla entre pacientes">
             <span>Margen:</span>
             <select id="bufferSelect" onchange="updateBuffer()" style="border:none; font-weight:800; background:transparent; color:#1d4ed8; cursor:pointer;">
               <option value="0">0 min</option>
@@ -1054,38 +1388,24 @@
           </label>
 
           <button class="btn btn-sm" onclick="loadBoardExample()" title="Cargar ejemplo PSMA de la pizarra">
-            📋 Ejemplo PSMA
+            📋 Cargar Ejemplo Pizarra (PSMA)
           </button>
-          <button class="btn btn-sm" onclick="exportCSV()" title="Descargar hoja Excel CSV">
-            📊 Excel
+          <button class="btn btn-sm" onclick="exportCSV()" title="Descargar hoja CSV para Excel">
+            📊 Exportar CSV
           </button>
           <button class="btn btn-sm" onclick="window.print()" title="Imprimir cuadrante">
             🖨️ Imprimir
           </button>
-          <button class="btn btn-red btn-sm" id="clearBoardBtn" onclick="confirmClearBoard()" title="Borrar pizarra">
-            🧽 Borrar todo
+          <button class="btn btn-red btn-sm" id="clearBoardBtn" onclick="confirmClearBoard()" title="Borrar todos los pacientes y tinta">
+            🧽 Borrar Todo
           </button>
         </div>
       </header>
 
-      <!-- INDICADORES DE ESTADO + POST-IT DE NOTAS DEL TURNO -->
-      <div class="top-widgets-row">
-        <div class="status-strip" id="statusStrip"></div>
-
-        <div class="postit-note">
-          <span class="postit-magnet"></span>
-          <div class="postit-header">
-            <span>📌 Notas rápidas del turno</span>
-            <span>Editable</span>
-          </div>
-          <textarea class="postit-textarea" id="shiftPostit" rows="2" placeholder="Anota aquí recordatorios (ej. Furosemida en PSMA, glucemias, tardías pendientes...)" oninput="savePostit()"></textarea>
-        </div>
-      </div>
-
-      <!-- ACORDEÓN MOBILE-FIRST PARA AÑADIR / EDITAR PACIENTE -->
+      <!-- PANEL PLEGABLE DE ALTA / EDICIÓN -->
       <div class="drawer-toggle-bar no-print" onclick="toggleFormPanel()">
         <div class="drawer-title" id="drawerHeading">
-          <span>🖊️ Apuntar Nuevo Paciente / Buscar Hueco en Máquina</span>
+          <span>🖊️ Apuntar Nuevo Paciente / Buscar 1er Hueco Libre</span>
         </div>
         <button type="button" class="btn btn-blue btn-sm" id="drawerToggleBtn">Ocultar ▲</button>
       </div>
@@ -1112,27 +1432,28 @@
           </div>
 
           <div class="form-field">
-            <label for="protocolSelect">Protocolo PET-TAC</label>
+            <label for="protocolSelect">Protocolo Clínico PET-TAC</label>
             <select id="protocolSelect" onchange="onProtocolChange()">
               <optgroup label="18F-FDG (Glucosa)">
-                <option value="fdg_std">18F-FDG Estándar / Tumores (Reposo 60' · Img 20')</option>
-                <option value="fdg_wb">18F-FDG Cuerpo Completo / WB (Reposo 60' · Img 30')</option>
-                <option value="fdg_vasculitis">18F-FDG Vasculitis / Nódulo (Reposo 90' · Img 30')</option>
-                <option value="fdg_cerebral">18F-FDG Cerebral Metabólico (Reposo 30' · Img 10')</option>
-                <option value="fdg_cardio">18F-FDG Cardiológico / Endocarditis (Reposo 90' · Img 20')</option>
+                <option value="fdg_std">18F-FDG Estándar / Tumores (Reposo 60', Máquina 20')</option>
+                <option value="fdg_wb">18F-FDG Cuerpo Completo / WB (Reposo 60', Máquina 30')</option>
+                <option value="fdg_vasculitis">18F-FDG Vasculitis / Nódulo Pulmonar (Reposo 90', Máquina 30')</option>
+                <option value="fdg_cerebral">18F-FDG Cerebral Metabólico (Reposo 30', Máquina 10')</option>
+                <option value="fdg_cardio">18F-FDG Cardiológico / Endocarditis (Reposo 90', Máquina 20')</option>
               </optgroup>
               <optgroup label="18F-PSMA (Próstata)">
-                <option value="psma">18F-PSMA Doble Fase (Img1 +60' [20'] · Img2 +120' [10'])</option>
+                <option value="psma">18F-PSMA Ca Próstata Doble Fase (+60' [20'] y +120' [10'])</option>
               </optgroup>
               <optgroup label="18F-Colina">
-                <option value="colina_prostata">18F-Colina Ca Próstata (Inmediata 0' [10'] · Img2 +60' [20'])</option>
-                <option value="colina_paratiroides">18F-Colina Paratiroides (Img1 +10' [10'] · Img2 +60' [10'])</option>
-                <option value="colina_hepato">18F-Colina Hepatocarcinoma (Reposo 60' · Img 20')</option>
+                <option value="colina_prostata_20">18F-Colina Ca Próstata (Inm. +0' [10'] y +60' [20'])</option>
+                <option value="colina_prostata_10">18F-Colina Ca Próstata (Inm. +0' [10'] y +60' [10'])</option>
+                <option value="colina_paratiroides">18F-Colina Paratiroides (+10' [10'] y +60' [10'])</option>
+                <option value="colina_hepato">18F-Colina Hepatocarcinoma (Reposo 60', Máquina 20')</option>
               </optgroup>
               <optgroup label="18F-DOPA y Amiloide">
-                <option value="dopa_neuro">18F-DOPA Tiroides / Neuroendocrino (Reposo 60' · Img 25')</option>
-                <option value="dopa_cerebral">18F-DOPA Cerebral (Reposo 30' · Img 10')</option>
-                <option value="amiloide">18F-Florbetaben Amiloide (Reposo 90' · Img 20')</option>
+                <option value="dopa_neuro">18F-DOPA Neuroendocrino / Tiroides (Reposo 60', Máquina 25')</option>
+                <option value="dopa_cerebral">18F-DOPA Cerebral (Reposo 30', Máquina 10')</option>
+                <option value="amiloide">18F-Florbetaben Amiloide (Reposo 90', Máquina 20')</option>
               </optgroup>
               <optgroup label="Personalizado">
                 <option value="custom">⚙️ Personalizado (Tiempos manuales)</option>
@@ -1144,8 +1465,8 @@
             <label for="injTime">Hora Inyección</label>
             <div class="inj-group">
               <input type="time" id="injTime" value="15:00" oninput="updateLivePreview()" />
-              <button type="button" class="btn btn-blue" onclick="suggestNextSlot()" title="Ajustar al primer hueco libre en máquina y box">
-                ⚡ Hueco libre
+              <button type="button" class="btn btn-blue" onclick="suggestNextSlot()" title="Calcula la primera hora de inyección y el Box libre sin solapes">
+                ⚡ Buscar 1er hueco libre
               </button>
             </div>
           </div>
@@ -1167,7 +1488,7 @@
           </div>
           <div class="form-field">
             <label for="manDur2">Duración 2ª Img (min)</label>
-            <input type="number" id="manDur2" value="10" min="0" max="60" oninput="updateLivePreview()" />
+            <input type="number" id="manDur2" value="15" min="0" max="60" oninput="updateLivePreview()" />
           </div>
         </div>
 
@@ -1176,69 +1497,212 @@
 
           <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
             <label class="late-toggle-box" id="lateOptionWrapper">
-              <input type="checkbox" id="addLateCheck" onchange="updateLivePreview()" />
-              <span>+ Tardía (+120' desde iny · 15')</span>
+              <input type="checkbox" id="addLateCheck" onchange="onLateCheckboxToggle()" />
+              <span id="lateOptionLabel">+ Configurar 2ª Imagen / Tardía Variable</span>
             </label>
-            <input type="text" id="patientNotes" placeholder="Nota (ej. Furosemida, WB...)" style="flex:1; min-width:160px; padding:0.45rem 0.65rem; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.84rem;" />
+            <input type="text" id="patientNotes" placeholder="Nota (ej. Furosemida, Glucemia 110...)" style="flex:1; min-width:160px; padding:0.45rem 0.65rem; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.84rem;" />
           </div>
 
-          <div style="display:flex; gap:0.45rem;">
+          <div style="display:flex; gap:0.45rem; justify-content:flex-end;">
             <button type="button" class="btn" id="cancelEditBtn" style="display:none;" onclick="resetForm()">Cancelar</button>
+            <button type="button" class="btn" onclick="toggleFormPanel(false)">Cerrar</button>
             <button type="button" class="btn btn-green" id="savePatientBtn" onclick="savePatient()">
               🖊️ Escribir en Pizarra
             </button>
           </div>
         </div>
 
-        <!-- Vista previa clara del nuevo paciente -->
+        <!-- Panel desplegable para personalizar 2ª Imagen / Tardía en cualquier protocolo -->
+        <div class="late-config-panel" id="lateConfigPanel">
+          <div style="font-size:0.78rem; font-weight:800; color:#9f1239; text-transform:uppercase; margin-bottom:0.5rem;">
+            ⏱️ Personalizar 2ª Adquisición / Imagen Tardía
+          </div>
+          <div class="late-config-grid">
+            <div class="form-field">
+              <label for="lateDelayInput">Tiempo desde Inyección (min) o Hora exacta</label>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <input type="number" id="lateDelayInput" value="120" min="15" max="360" oninput="syncLateExactFromDelay()" style="max-width:105px;" />
+                <span style="font-size:0.78rem; font-weight:700; color:#64748b;">min →</span>
+                <input type="time" id="lateExactTimeInput" value="17:00" oninput="syncLateDelayFromExact()" style="max-width:120px;" />
+              </div>
+              <div class="quick-pills-row">
+                <button type="button" class="q-pill" onclick="setFormLateDelay(90)">+90'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDelay(120)">+120'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDelay(150)">+150'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDelay(180)">+180'</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="lateDurInput">Duración en Máquina PET (min)</label>
+              <input type="number" id="lateDurInput" value="10" min="5" max="60" oninput="updateLivePreview()" style="max-width:110px;" />
+              <div class="quick-pills-row">
+                <button type="button" class="q-pill" onclick="setFormLateDur(5)">5'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDur(10)">10'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDur(15)">15'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDur(20)">20'</button>
+                <button type="button" class="q-pill" onclick="setFormLateDur(30)">30'</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista previa clara del nuevo paciente antes de guardarlo -->
         <div class="draft-preview-banner ok" id="livePreview"></div>
       </section>
 
-      <!-- ALERTAS REALES DE LA PIZARRA (SOLAPAMIENTOS ACTIVOS) -->
-      <div id="boardAlertsArea"></div>
+      <!-- =====================================================================
+           ZONA DIBUJABLE DE LA PIZARRA (POST-IT + KPI + 4 BOXES + CRONOGRAMA)
+           ===================================================================== -->
+      <div class="board-drawable-zone" id="boardDrawableZone">
+        <canvas id="freehandCanvas"></canvas>
 
-      <!-- PIZARRA FÍSICA CON LOS 4 BOXES FIJOS (BOX 1 A BOX 4) -->
-      <section class="physical-board-wrapper" aria-label="Pizarra de sala">
-        <div class="physical-board-head">
-          <div>BOX</div>
-          <div>PACIENTE & PROTOCOLO</div>
-          <div>INY</div>
-          <div>1ª IMAGEN (INICIO - FIN)</div>
-          <div>2ª IMAGEN / TARDÍA</div>
-          <div class="no-print">ACCIONES</div>
+        <!-- INDICADORES DE ESTADO DE MÁQUINA/BOXES + POST-IT ADHESIVO CON IMÁN ROJO -->
+        <div class="top-widgets-row">
+          <div class="status-strip" id="statusStrip"></div>
+
+          <div class="postit-note">
+            <span class="postit-magnet"></span>
+            <div class="postit-header">
+              <span>📌 Notas del Turno</span>
+              <span>Editable</span>
+            </div>
+            <textarea class="postit-textarea" id="shiftPostit" rows="2" placeholder="Calibración OK - Furosemida en nevera..." oninput="savePostit()"></textarea>
+          </div>
         </div>
-        <div id="physicalBoardRows"></div>
-      </section>
 
-      <!-- PACIENTES EXTRA / FINALIZADOS SI HAY MÁS DE 4 EN EL TURNO -->
-      <div id="extraPatientsArea" style="margin-bottom:1.1rem;"></div>
+        <!-- ALERTAS REALES DE LA PIZARRA (SOLAPAMIENTOS ACTIVOS) -->
+        <div id="boardAlertsArea"></div>
 
-      <!-- CRONOGRAMA VISUAL DE MÁQUINA PET-TAC Y 4 BOXES -->
-      <section class="timeline-section">
-        <div class="timeline-top">
-          <h2 class="timeline-title">🕒 Línea Temporal: Máquina PET-TAC y Boxes (1 a 4)</h2>
-          <span style="font-size:0.75rem; color:#475569;">Toca un bloque para editar · Línea roja = Hora actual</span>
-        </div>
-        <div class="timeline-scroll" id="timelineContainer"></div>
-      </section>
+        <!-- TABLA PRINCIPAL DE PIZARRA (4 BOXES FIJOS + SEPARADORES PUNTEADOS) -->
+        <section class="physical-board-wrapper" aria-label="Pizarra de sala">
+          <div class="physical-board-head">
+            <div>BOX</div>
+            <div>PACIENTE / PROTOCOLO</div>
+            <div>INYECCIÓN</div>
+            <div>1ª IMAGEN (INICIO - FIN)</div>
+            <div>2ª IMAGEN / TARDÍA</div>
+            <div class="no-print">ESTADO</div>
+            <div class="no-print">ACCIONES</div>
+          </div>
+          <div id="physicalBoardRows"></div>
+        </section>
+
+        <!-- LISTA DE ESPERA / TURNOS ADICIONALES EN EL MISMO BOX O DIRECTO A SALA -->
+        <div id="extraPatientsArea" style="margin-bottom:1.1rem;"></div>
+
+        <!-- CRONOGRAMA VISUAL HORIZONTAL (MÁQUINA PET-TAC + BOX 1..4) -->
+        <section class="timeline-section">
+          <div class="timeline-top">
+            <h2 class="timeline-title">🕒 Cronograma Visual: Máquina PET-TAC y Boxes (1 a 4)</h2>
+            <div class="timeline-legend">
+              <span class="leg-item"><span class="leg-dot" style="background:#dbeafe; border-color:#1d4ed8;"></span>FDG (Azul)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#fee2e2; border-color:#dc2626;"></span>PSMA (Rojo)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#dcfce7; border-color:#15803d;"></span>Colina (Verde)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#f1f5f9; border-color:#0f172a;"></span>Otros (Negro)</span>
+            </div>
+          </div>
+          <div class="timeline-scroll" id="timelineContainer"></div>
+        </section>
+      </div>
 
     </div>
   </div>
 
-  <!-- BANDEJA DE ROTULADORES Y BORRADOR DE FIELTRO -->
-  <div class="marker-tray no-print" aria-hidden="true">
-    <div class="pen-prop pen-blue"></div>
-    <div class="pen-prop pen-red"></div>
-    <div class="pen-prop pen-black"></div>
-    <div class="pen-prop pen-green"></div>
-    <div class="eraser-prop"></div>
+  <!-- =========================================================================
+       BANDEJA INFERIOR DE ROTULADORES Y BORRADOR DE FIELTRO
+       ========================================================================= -->
+  <nav class="marker-dock no-print" aria-label="Bandeja de rotuladores de pizarra">
+    <button type="button" class="tool-chip active" id="tool-pointer" onclick="setTool('pointer')" title="Modo puntero para pulsar botones y editar">
+      <span>👆 Puntero (Clics/Editar)</span>
+    </button>
+
+    <div class="dock-sep"></div>
+
+    <button type="button" class="tool-chip" id="tool-black" onclick="setTool('black')" title="Rotulador Negro para escribir a mano alzada">
+      <span class="pen-cap" style="background:#0f172a;"></span>
+      <span>Rotulador Negro</span>
+    </button>
+
+    <button type="button" class="tool-chip" id="tool-blue" onclick="setTool('blue')" title="Rotulador Azul para escribir a mano alzada">
+      <span class="pen-cap" style="background:#1d4ed8;"></span>
+      <span>Rotulador Azul</span>
+    </button>
+
+    <button type="button" class="tool-chip" id="tool-red" onclick="setTool('red')" title="Rotulador Rojo para rodear o marcar alertas">
+      <span class="pen-cap" style="background:#dc2626;"></span>
+      <span>Rotulador Rojo</span>
+    </button>
+
+    <button type="button" class="tool-chip" id="tool-eraser" onclick="setTool('eraser')" title="Borrador de tinta a mano alzada">
+      <span>🧽 Borrador</span>
+    </button>
+
+    <div class="dock-sep"></div>
+
+    <button type="button" class="tool-chip" onclick="undoStroke()" title="Deshacer último trazo">
+      <span>↩️ Deshacer trazo</span>
+    </button>
+
+    <button type="button" class="tool-chip" onclick="clearFreehandInk()" title="Limpiar toda la tinta dibujada">
+      <span>✨ Limpiar tinta</span>
+    </button>
+  </nav>
+
+  <!-- MODAL RÁPIDO PARA CONFIGURAR / EDITAR TARDÍA SOBRE LA MARCHA EN LA PIZARRA -->
+  <div class="modal-backdrop no-print" id="lateQuickModal" onclick="if(event.target===this) closeLateModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="lateModalTitle">⏱️ Imagen Tardía Variable</h3>
+        <button type="button" class="btn btn-sm" onclick="closeLateModal()">✕</button>
+      </div>
+      <input type="hidden" id="lateModalPatientId" value="" />
+      <p style="font-size:0.82rem; color:#475569; margin-bottom:0.8rem;" id="lateModalSubtitle"></p>
+
+      <div class="form-field" style="margin-bottom:0.85rem;">
+        <label>Minutos desde la Inyección o Hora Exacta</label>
+        <div style="display:flex; gap:0.45rem; align-items:center;">
+          <input type="number" id="modalLateDelay" value="120" min="15" max="360" oninput="syncModalExactFromDelay()" style="max-width:105px;" />
+          <span style="font-size:0.8rem; font-weight:700; color:#64748b;">min  =</span>
+          <input type="time" id="modalLateExact" value="17:00" oninput="syncModalDelayFromExact()" style="max-width:125px;" />
+        </div>
+        <div class="quick-pills-row">
+          <button type="button" class="q-pill" onclick="setModalLateDelay(90)">90'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDelay(120)">120'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDelay(150)">150'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDelay(180)">180'</button>
+        </div>
+      </div>
+
+      <div class="form-field" style="margin-bottom:1rem;">
+        <label>Duración en Máquina PET-TAC (minutos)</label>
+        <input type="number" id="modalLateDur" value="10" min="5" max="60" style="max-width:110px;" />
+        <div class="quick-pills-row">
+          <button type="button" class="q-pill" onclick="setModalLateDur(5)">5'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDur(10)">10'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDur(15)">15'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDur(20)">20'</button>
+          <button type="button" class="q-pill" onclick="setModalLateDur(30)">30'</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:space-between;">
+        <button type="button" class="btn btn-red" id="modalRemoveLateBtn" onclick="removeLateFromModal()">
+          🗑️ Quitar 2ª Imagen
+        </button>
+        <div style="display:flex; gap:0.45rem; margin-left:auto;">
+          <button type="button" class="btn" onclick="closeLateModal()">Cancelar</button>
+          <button type="button" class="btn btn-green" onclick="applyLateFromModal()">✔ Aplicar Tardía</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
     // =========================================================================
-    // CATÁLOGO COMPLETO DE PROTOCOLOS PET-TAC
+    // CATÁLOGO COMPLETO DE PROTOCOLOS CLÍNICOS PET-TAC
     // =========================================================================
     const PROTOCOLS = {
       fdg_std: {
@@ -1275,7 +1739,7 @@
         dur2: null,
         allowLate: true,
         lateDur: 15,
-        prep: "Ayunas 6h · Reposo 90' · Máquina 30' (+ posible tardía a +120' de 15')"
+        prep: "Ayunas 6h · Reposo 90' · Máquina 30' (+ opción 2ª imagen tardía +120' de 15')"
       },
       fdg_cerebral: {
         name: "18F-FDG Cerebral Metabólico",
@@ -1302,7 +1766,7 @@
         prep: "Dieta low-carb + ayunas 14h · Heparina 15' antes · Reposo 90' · Máquina 20'"
       },
       psma: {
-        name: "18F-PSMA Doble Fase (Ca Próstata)",
+        name: "18F-PSMA Ca Próstata Doble Fase",
         short: "PSMA (20'+10')",
         tracer: "psma",
         delay1: 60,
@@ -1311,11 +1775,11 @@
         dur2: 10,
         allowLate: false,
         lateDur: 10,
-        prep: "1ª Img a +60' (20') -> vuelve a box -> 2ª Img a +120' desde iny (10') + Furosemida"
+        prep: "1ª Img a +60' (20') -> vuelve a box -> 2ª Img a +120' desde inyección (10')"
       },
-      colina_prostata: {
-        name: "18F-Colina Ca Próstata",
-        short: "Colina Próstata",
+      colina_prostata_20: {
+        name: "18F-Colina Ca Próstata (2ª Img 20')",
+        short: "Colina Próstata (10'+20')",
         tracer: "colina",
         delay1: 0,
         dur1: 10,
@@ -1323,11 +1787,23 @@
         dur2: 20,
         allowLate: false,
         lateDur: 20,
-        prep: "1ª Img inmediata bajo cámara (0', 10') -> box -> 2ª Img a +60' desde iny (20')"
+        prep: "Inyección bajo cámara: 1ª Img a +0' (10') -> vuelve a box -> 2ª Img a +60' (20')"
+      },
+      colina_prostata_10: {
+        name: "18F-Colina Ca Próstata (2ª Img 10')",
+        short: "Colina Próstata (10'+10')",
+        tracer: "colina",
+        delay1: 0,
+        dur1: 10,
+        delay2: 60,
+        dur2: 10,
+        allowLate: false,
+        lateDur: 10,
+        prep: "Inyección bajo cámara: 1ª Img a +0' (10') -> vuelve a box -> 2ª Img a +60' (10')"
       },
       colina_paratiroides: {
         name: "18F-Colina Paratiroides",
-        short: "Colina Paratir.",
+        short: "Colina Paratir. (10'+10')",
         tracer: "colina",
         delay1: 10,
         dur1: 10,
@@ -1335,7 +1811,7 @@
         dur2: 10,
         allowLate: false,
         lateDur: 10,
-        prep: "Reposo 10' -> 1ª Img (10') -> box -> 2ª Img a +60' desde iny (10')"
+        prep: "1ª Img a +10' (10') -> vuelve a box -> 2ª Img a +60' desde inyección (10')"
       },
       colina_hepato: {
         name: "18F-Colina Hepatocarcinoma",
@@ -1350,7 +1826,7 @@
         prep: "Ayunas 6h · Reposo 60' · Máquina 20'"
       },
       dopa_neuro: {
-        name: "18F-DOPA Tiroides / Neuroendocrino",
+        name: "18F-DOPA Neuroendocrino / Tiroides",
         short: "18F-DOPA",
         tracer: "otros",
         delay1: 60,
@@ -1394,20 +1870,258 @@
         delay2: null,
         dur2: null,
         allowLate: false,
-        lateDur: 10,
-        prep: "Tiempos configurados manualmente desde la hora de inyección."
+        lateDur: 15,
+        prep: "Configuración manual de reposo y duraciones desde la inyección."
       }
     };
 
-    const STORAGE_KEY = "pet_tac_whiteboard_v2";
-    const POSTIT_KEY = "pet_tac_postit_v2";
-    const BUFFER_KEY = "pet_tac_buffer_v2";
+    const FLOW_STATES = [
+      { key: "wait", label: "🕒 En espera", cls: "st-wait" },
+      { key: "box", label: "🛏️ En Box", cls: "st-box" },
+      { key: "machine", label: "☢️ En Máquina", cls: "st-machine" },
+      { key: "done", label: "✔ Completado", cls: "st-done" }
+    ];
+
+    const STORAGE_KEY = "pet_tac_whiteboard_v4";
+    const POSTIT_KEY = "pet_tac_postit_v4";
+    const BUFFER_KEY = "pet_tac_buffer_v4";
+    const INK_KEY = "pet_tac_ink_v4";
 
     let patients = [];
     let machineBuffer = 0;
 
     // =========================================================================
-    // UTILIDADES DE TIEMPO E INTERVALOS SEMIABIERTOS [inicio, fin)
+    // 1. CAPA DE DIBUJO A MANO ALZADA (CANVAS OVERLAY + UNDO + LOCALSTORAGE)
+    // =========================================================================
+    let currentTool = "pointer";
+    let isDrawing = false;
+    let lastPt = null;
+    let inkHistory = [];
+
+    const PEN_STYLES = {
+      black: { color: "#0f172a", width: 3.2 },
+      blue: { color: "#1d4ed8", width: 3.2 },
+      red: { color: "#dc2626", width: 3.5 }
+    };
+
+    function setTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll(".tool-chip").forEach(btn => btn.classList.remove("active"));
+      const activeBtn = document.getElementById("tool-" + tool);
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const canvas = document.getElementById("freehandCanvas");
+      const pill = document.getElementById("drawingModePill");
+      const pillText = document.getElementById("drawingModeText");
+      const ring = document.getElementById("eraserCursorRing");
+
+      canvas.classList.remove("drawing-active", "eraser-active");
+      ring.style.display = "none";
+
+      if (tool === "pointer") {
+        pill.classList.remove("visible");
+      } else if (tool === "eraser") {
+        canvas.classList.add("eraser-active");
+        pill.classList.add("visible");
+        pillText.textContent = "🧽 Modo Borrador Activo";
+      } else {
+        canvas.classList.add("drawing-active");
+        pill.classList.add("visible");
+        const names = { black: "Rotulador Negro", blue: "Rotulador Azul", red: "Rotulador Rojo" };
+        pillText.textContent = `🖊️ ${names[tool]} Activo`;
+      }
+    }
+
+    function resizeCanvasPreserveInk() {
+      const zone = document.getElementById("boardDrawableZone");
+      const canvas = document.getElementById("freehandCanvas");
+      if (!zone || !canvas) return;
+
+      const rect = zone.getBoundingClientRect();
+      const newW = Math.max(1, Math.round(rect.width));
+      const newH = Math.max(1, Math.round(rect.height));
+
+      if (canvas.width === newW && canvas.height === newH) return;
+
+      let savedData = null;
+      try {
+        savedData = inkHistory.length > 0 ? inkHistory[inkHistory.length - 1] : localStorage.getItem(INK_KEY);
+      } catch (e) {}
+
+      canvas.width = newW;
+      canvas.height = newH;
+
+      if (savedData) {
+        const img = new Image();
+        img.onload = () => {
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = savedData;
+      }
+    }
+
+    function initFreehandCanvas() {
+      const canvas = document.getElementById("freehandCanvas");
+      const ctx = canvas.getContext("2d");
+      const ring = document.getElementById("eraserCursorRing");
+
+      resizeCanvasPreserveInk();
+      try {
+        const saved = localStorage.getItem(INK_KEY);
+        if (saved) inkHistory = [saved];
+      } catch (e) {}
+
+      function getCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startStroke(x, y) {
+        if (currentTool === "pointer") return;
+        isDrawing = true;
+        lastPt = { x, y };
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (currentTool === "eraser") {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineWidth = 26;
+        } else {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.strokeStyle = PEN_STYLES[currentTool].color;
+          ctx.lineWidth = PEN_STYLES[currentTool].width;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(lastPt.x + 0.1, lastPt.y + 0.1);
+        ctx.stroke();
+      }
+
+      function moveStroke(x, y) {
+        if (!isDrawing || currentTool === "pointer") return;
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        lastPt = { x, y };
+      }
+
+      function finishStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPt = null;
+        saveInkSnapshot();
+      }
+
+      // Eventos de ratón
+      canvas.addEventListener("mousedown", (e) => {
+        if (currentTool === "pointer") return;
+        e.preventDefault();
+        const pt = getCoords(e.clientX, e.clientY);
+        startStroke(pt.x, pt.y);
+      });
+
+      canvas.addEventListener("mousemove", (e) => {
+        if (currentTool === "eraser") {
+          ring.style.display = "block";
+          ring.style.left = e.clientX + "px";
+          ring.style.top = e.clientY + "px";
+        }
+        if (!isDrawing || currentTool === "pointer") return;
+        e.preventDefault();
+        const pt = getCoords(e.clientX, e.clientY);
+        moveStroke(pt.x, pt.y);
+      });
+
+      window.addEventListener("mouseup", finishStroke);
+      canvas.addEventListener("mouseleave", () => {
+        ring.style.display = "none";
+      });
+
+      // Eventos táctiles explícitos (touchstart, touchmove, touchend con preventDefault)
+      canvas.addEventListener("touchstart", (e) => {
+        if (currentTool === "pointer") return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        if (!touch) return;
+        const pt = getCoords(touch.clientX, touch.clientY);
+        startStroke(pt.x, pt.y);
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (currentTool === "pointer") return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        if (!touch) return;
+        if (currentTool === "eraser") {
+          ring.style.display = "block";
+          ring.style.left = touch.clientX + "px";
+          ring.style.top = touch.clientY + "px";
+        }
+        const pt = getCoords(touch.clientX, touch.clientY);
+        moveStroke(pt.x, pt.y);
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (currentTool === "pointer") return;
+        e.preventDefault();
+        ring.style.display = "none";
+        finishStroke();
+      }, { passive: false });
+
+      window.addEventListener("resize", resizeCanvasPreserveInk);
+    }
+
+    function saveInkSnapshot() {
+      const canvas = document.getElementById("freehandCanvas");
+      try {
+        const dataUrl = canvas.toDataURL("image/png");
+        inkHistory.push(dataUrl);
+        if (inkHistory.length > 25) inkHistory.shift();
+        localStorage.setItem(INK_KEY, dataUrl);
+      } catch (e) {}
+    }
+
+    function undoStroke() {
+      const canvas = document.getElementById("freehandCanvas");
+      const ctx = canvas.getContext("2d");
+      if (inkHistory.length <= 1) {
+        inkHistory = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        try { localStorage.removeItem(INK_KEY); } catch (e) {}
+        showToast("↩️ Tinta deshecha");
+        return;
+      }
+      inkHistory.pop();
+      const prev = inkHistory[inkHistory.length - 1];
+      const img = new Image();
+      img.onload = () => {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = prev;
+      try { localStorage.setItem(INK_KEY, prev); } catch (e) {}
+      showToast("↩️ Último trazo deshecho");
+    }
+
+    function clearFreehandInk() {
+      const canvas = document.getElementById("freehandCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      inkHistory = [];
+      try { localStorage.removeItem(INK_KEY); } catch (e) {}
+      showToast("✨ Tinta limpiada");
+    }
+
+    // =========================================================================
+    // 2. UTILIDADES DE TIEMPO E INTERVALOS ABIERTOS [inicio, fin)
     // =========================================================================
     function timeToMin(str) {
       if (!str || !str.includes(":")) return 0;
@@ -1427,7 +2141,7 @@
       return now.getHours() * 60 + now.getMinutes();
     }
 
-    // Intervalos semiabiertos: si A acaba a 17:00 y B empieza a 17:00 (con buffer 0), NO se solapan.
+    // 16:20 fin -> 16:20 inicio NO es conflicto (intervalos semiabiertos)
     function intervalsOverlap(startA, endA, startB, endB, buffer = 0) {
       return startA < (endB + buffer) && (endA + buffer) > startB;
     }
@@ -1450,7 +2164,8 @@
 
       const boxSlots = [];
       const boxNum = Number(p.box);
-      if (boxNum >= 1 && boxNum <= 4) {
+      const isCompleted = p.flowState === "done";
+      if (!isCompleted && boxNum >= 1 && boxNum <= 4) {
         if (img1Start > inj) {
           boxSlots.push({ box: boxNum, start: inj, end: img1Start, label: "Reposo 1ª" });
         }
@@ -1463,6 +2178,7 @@
 
       return {
         ...p,
+        flowState: p.flowState || "wait",
         injMin: inj,
         img1Start,
         img1End,
@@ -1476,7 +2192,7 @@
     }
 
     // =========================================================================
-    // DETECCIÓN DE CONFLICTOS EN LA PIZARRA
+    // 3. DETECCIÓN DE SOLAPAMIENTOS EN MÁQUINA Y BOXES
     // =========================================================================
     function analyzeAll(list) {
       const computed = list.map(computeSchedule);
@@ -1503,7 +2219,7 @@
             }
           }
 
-          if (Number(a.box) >= 1 && Number(a.box) === Number(b.box)) {
+          if (a.flowState !== "done" && b.flowState !== "done" && Number(a.box) >= 1 && Number(a.box) === Number(b.box)) {
             for (const bA of a.boxSlots) {
               for (const bB of b.boxSlots) {
                 if (intervalsOverlap(bA.start, bA.end, bB.start, bB.end, 0)) {
@@ -1521,7 +2237,7 @@
     }
 
     // =========================================================================
-    // BUSCADOR AUTOMÁTICO DE HUECOS LIBRES
+    // 4. BUSCADOR AUTOMÁTICO DEL 1ER HUECO LIBRE (MÁQUINA + BOXES)
     // =========================================================================
     function getDraftConfig() {
       const protoKey = document.getElementById("protocolSelect").value;
@@ -1530,8 +2246,8 @@
 
       let delay1 = proto.delay1;
       let dur1 = proto.dur1;
-      let delay2 = proto.delay2;
-      let dur2 = proto.dur2;
+      let delay2 = null;
+      let dur2 = null;
 
       if (protoKey === "custom") {
         delay1 = Math.max(0, Number(document.getElementById("manDelay1").value) || 0);
@@ -1541,13 +2257,10 @@
         if (d2 > 0 && du2 > 0) {
           delay2 = d2;
           dur2 = du2;
-        } else {
-          delay2 = null;
-          dur2 = null;
         }
-      } else if (proto.allowLate && addLate) {
-        delay2 = 120;
-        dur2 = proto.lateDur || 15;
+      } else if (addLate) {
+        delay2 = Math.max(15, Number(document.getElementById("lateDelayInput").value) || 120);
+        dur2 = Math.max(1, Number(document.getElementById("lateDurInput").value) || 10);
       }
 
       return { protoKey, proto, delay1, dur1, delay2, dur2 };
@@ -1569,7 +2282,7 @@
       for (let b = 1; b <= 4; b++) {
         let free = true;
         for (const other of existingComputed) {
-          if (other.id === ignoreId || Number(other.box) !== b) continue;
+          if (other.id === ignoreId || other.flowState === "done" || Number(other.box) !== b) continue;
           for (const ds of dummy.boxSlots) {
             for (const os of other.boxSlots) {
               if (intervalsOverlap(ds.start, ds.end, os.start, os.end, 0)) {
@@ -1635,7 +2348,7 @@
       if (bestInj !== null) {
         document.getElementById("injTime").value = minToTime(bestInj);
         document.getElementById("boxSelect").value = String(bestBox);
-        showToast(`⚡ Ajustado a ${minToTime(bestInj)} en ${bestBox === 0 ? "Sala" : "BOX " + bestBox}`);
+        showToast(`⚡ Hueco libre: Iny. ${minToTime(bestInj)} en ${bestBox === 0 ? "Sala" : "BOX " + bestBox}`);
       } else if (fallbackInj !== null) {
         document.getElementById("injTime").value = minToTime(fallbackInj);
         showToast(`⚠️ Máquina libre a las ${minToTime(fallbackInj)}, pero los 4 boxes estarán ocupados`);
@@ -1647,19 +2360,27 @@
     }
 
     // =========================================================================
-    // INTERFAZ DEL FORMULARIO Y VISTA PREVIA DIFERENCIADA
+    // 5. INTERFAZ DEL FORMULARIO Y VISTA PREVIA DEL NUEVO PACIENTE
     // =========================================================================
+    function openMobileAdd() {
+      setTool("pointer");
+      toggleFormPanel(true);
+      document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("patientName").focus(), 200);
+    }
+
     function toggleFormPanel(forceOpen = null) {
       const panel = document.getElementById("formPanel");
       const btn = document.getElementById("drawerToggleBtn");
       const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains("collapsed");
       if (shouldOpen) {
         panel.classList.remove("collapsed");
-        btn.textContent = "Ocultar ▲";
+        if (btn) btn.textContent = "Ocultar ▲";
       } else {
         panel.classList.add("collapsed");
-        btn.textContent = "Abrir ▼";
+        if (btn) btn.textContent = "Abrir ▼";
       }
+      setTimeout(resizeCanvasPreserveInk, 50);
     }
 
     function onProtocolChange() {
@@ -1668,16 +2389,69 @@
 
       const lateWrap = document.getElementById("lateOptionWrapper");
       const lateCheck = document.getElementById("addLateCheck");
-      if (proto.allowLate) {
-        lateWrap.style.display = "flex";
-      } else {
+      const latePanel = document.getElementById("lateConfigPanel");
+
+      if (protoKey === "custom") {
         lateWrap.style.display = "none";
         lateCheck.checked = false;
+        latePanel.classList.remove("visible");
+      } else {
+        lateWrap.style.display = "flex";
+        if (proto.delay2 !== null && proto.dur2 > 0) {
+          lateCheck.checked = true;
+          document.getElementById("lateDelayInput").value = proto.delay2;
+          document.getElementById("lateDurInput").value = proto.dur2;
+          latePanel.classList.add("visible");
+        } else {
+          lateCheck.checked = false;
+          document.getElementById("lateDelayInput").value = 120;
+          document.getElementById("lateDurInput").value = proto.lateDur || 10;
+          latePanel.classList.remove("visible");
+        }
       }
 
+      syncLateExactFromDelay();
       document.getElementById("manualFields").style.display = protoKey === "custom" ? "grid" : "none";
       document.getElementById("protocolSummary").innerHTML = `<strong>${proto.name}:</strong> ${proto.prep}`;
 
+      updateLivePreview();
+    }
+
+    function onLateCheckboxToggle() {
+      const checked = document.getElementById("addLateCheck").checked;
+      const latePanel = document.getElementById("lateConfigPanel");
+      if (checked) {
+        latePanel.classList.add("visible");
+        syncLateExactFromDelay();
+      } else {
+        latePanel.classList.remove("visible");
+      }
+      updateLivePreview();
+    }
+
+    function setFormLateDelay(mins) {
+      document.getElementById("lateDelayInput").value = mins;
+      syncLateExactFromDelay();
+    }
+
+    function setFormLateDur(mins) {
+      document.getElementById("lateDurInput").value = mins;
+      updateLivePreview();
+    }
+
+    function syncLateExactFromDelay() {
+      const injMin = timeToMin(document.getElementById("injTime").value || "15:00");
+      const delay = Number(document.getElementById("lateDelayInput").value) || 0;
+      document.getElementById("lateExactTimeInput").value = minToTime(injMin + delay);
+      updateLivePreview();
+    }
+
+    function syncLateDelayFromExact() {
+      const injMin = timeToMin(document.getElementById("injTime").value || "15:00");
+      const targetMin = timeToMin(document.getElementById("lateExactTimeInput").value);
+      let diff = targetMin - injMin;
+      if (diff < 0) diff += 1440;
+      document.getElementById("lateDelayInput").value = diff;
       updateLivePreview();
     }
 
@@ -1723,7 +2497,7 @@
             }
           }
         }
-        if (Number(draft.box) >= 1 && Number(other.box) === Number(draft.box)) {
+        if (other.flowState !== "done" && Number(draft.box) >= 1 && Number(other.box) === Number(draft.box)) {
           for (const db of draft.boxSlots) {
             for (const ob of other.boxSlots) {
               if (intervalsOverlap(db.start, db.end, ob.start, ob.end, 0)) {
@@ -1743,7 +2517,7 @@
         el.className = "draft-preview-banner conflict";
         el.innerHTML = `
           <div>
-            <strong>👁️ VISTA PREVIA NUEVO PACIENTE:</strong> ${phaseTxt}<br>
+            <strong>👁️ VISTA PREVIA FORMULARIO (Aún sin guardar):</strong> ${phaseTxt}<br>
             <span style="font-size:0.8rem;">⛔ Si inyectas a las <b>${injStr}</b>, ${machineHits.join(" y ")}.</span>
           </div>
           <button type="button" class="btn btn-blue btn-sm" onclick="suggestNextSlot()">
@@ -1754,7 +2528,7 @@
         el.className = "draft-preview-banner warn";
         el.innerHTML = `
           <div>
-            <strong>👁️ VISTA PREVIA NUEVO PACIENTE:</strong> ${phaseTxt}<br>
+            <strong>👁️ VISTA PREVIA FORMULARIO:</strong> ${phaseTxt}<br>
             <span style="font-size:0.8rem;">⚠️ Máquina libre, pero ${allBoxesBusy ? "los 4 Boxes están llenos en ese tramo" : boxHits.join(" y ")}.</span>
           </div>
           <button type="button" class="btn btn-blue btn-sm" onclick="suggestNextSlot()">
@@ -1766,14 +2540,14 @@
         const boxLabel = Number(draft.box) === 0 ? "Directo Sala" : `BOX ${draft.box} libre`;
         el.innerHTML = `
           <div>
-            <strong>✅ VISTA PREVIA LISTA (${boxLabel}):</strong> ${phaseTxt}
+            <strong>✅ VISTA PREVIA FORMULARIO (${boxLabel}):</strong> ${phaseTxt}
           </div>
         `;
       }
     }
 
     // =========================================================================
-    // GUARDAR, EDITAR, +TARDÍA Y BORRAR
+    // 6. CRUD Y ACCIONES RÁPIDAS (-5'/+5', ESTADO CÍCLICO, +TARDÍA 120')
     // =========================================================================
     function savePatient() {
       const nameInput = document.getElementById("patientName");
@@ -1803,6 +2577,8 @@
         finalBox = Number(boxChoice);
       }
 
+      const prevObj = editId ? patients.find(x => x.id === editId) : null;
+
       const obj = {
         id: editId || ("p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)),
         name,
@@ -1815,7 +2591,8 @@
         delay2: cfg.delay2,
         dur2: cfg.dur2,
         notes: document.getElementById("patientNotes").value.trim(),
-        injTime
+        injTime,
+        flowState: prevObj ? (prevObj.flowState || "wait") : "wait"
       };
 
       if (editId) {
@@ -1829,23 +2606,48 @@
 
       saveToStorage();
       resetForm();
+      if (window.innerWidth < 768) toggleFormPanel(false);
       renderAll();
     }
 
+    function nudgePatientInj(id, deltaMin) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const nextMin = timeToMin(p.injTime) + deltaMin;
+      p.injTime = minToTime(nextMin);
+      saveToStorage();
+      renderAll();
+      showToast(`🕒 ${p.name}: Inyección ${deltaMin > 0 ? "+" : ""}${deltaMin}' → ${p.injTime}`);
+    }
+
+    function cycleFlowState(id) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const curIdx = FLOW_STATES.findIndex(s => s.key === (p.flowState || "wait"));
+      const next = FLOW_STATES[(curIdx + 1) % FLOW_STATES.length];
+      p.flowState = next.key;
+      saveToStorage();
+      renderAll();
+      showToast(`${p.name}: ${next.label}`);
+    }
+
     function assignToBoxQuick(boxNum) {
+      setTool("pointer");
       toggleFormPanel(true);
       document.getElementById("boxSelect").value = String(boxNum);
       updateLivePreview();
-      document.getElementById("patientName").focus();
+      document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => document.getElementById("patientName").focus(), 180);
     }
 
     function editPatient(id) {
       const p = patients.find(item => item.id === id);
       if (!p) return;
 
+      setTool("pointer");
       toggleFormPanel(true);
       document.getElementById("editId").value = p.id;
-      document.getElementById("drawerHeading").innerHTML = `<span>✏️ Editando paciente: ${escapeHtml(p.name)}</span>`;
+      document.getElementById("drawerHeading").innerHTML = `<span>✏️ Editando: ${escapeHtml(p.name)}</span>`;
       document.getElementById("cancelEditBtn").style.display = "inline-flex";
       document.getElementById("savePatientBtn").textContent = "💾 Guardar cambios";
 
@@ -1857,38 +2659,112 @@
 
       onProtocolChange();
 
-      const proto = PROTOCOLS[p.protocolKey];
-      if (proto && proto.allowLate) {
-        document.getElementById("addLateCheck").checked = (p.delay2 !== null && p.dur2 > 0);
-      } else if (p.protocolKey === "custom") {
+      const has2 = p.delay2 !== null && Number(p.dur2) > 0;
+      if (p.protocolKey === "custom") {
         document.getElementById("manDelay1").value = p.delay1;
         document.getElementById("manDur1").value = p.dur1;
         document.getElementById("manDelay2").value = p.delay2 || 0;
         document.getElementById("manDur2").value = p.dur2 || 10;
+      } else {
+        document.getElementById("addLateCheck").checked = has2;
+        const latePanel = document.getElementById("lateConfigPanel");
+        if (has2) {
+          document.getElementById("lateDelayInput").value = p.delay2;
+          document.getElementById("lateDurInput").value = p.dur2;
+          latePanel.classList.add("visible");
+          syncLateExactFromDelay();
+        } else {
+          latePanel.classList.remove("visible");
+        }
       }
 
       updateLivePreview();
       document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function toggleLateQuick(id) {
+    // Modal rápido de Imagen Tardía Variable sobre la marcha en la pizarra
+    function openLateModal(id) {
       const p = patients.find(item => item.id === id);
       if (!p) return;
 
-      const has2 = p.delay2 !== null && p.dur2 > 0;
-      if (has2) {
-        p.delay2 = null;
-        p.dur2 = null;
-        showToast(`Quitada 2ª imagen a ${p.name}`);
-      } else {
-        const proto = PROTOCOLS[p.protocolKey];
-        p.delay2 = 120;
-        p.dur2 = (proto && proto.lateDur) ? proto.lateDur : 15;
-        showToast(`⏱️ Tardía (+120') añadida a ${p.name}`);
-      }
+      setTool("pointer");
+      document.getElementById("lateModalPatientId").value = p.id;
+      document.getElementById("lateModalTitle").textContent = `⏱️ 2ª Imagen / Tardía · ${p.name}`;
+      document.getElementById("lateModalSubtitle").textContent =
+        `Inyección a las ${p.injTime} · 1ª Imagen: ${minToTime(timeToMin(p.injTime) + Number(p.delay1))} - ${minToTime(timeToMin(p.injTime) + Number(p.delay1) + Number(p.dur1))}`;
 
+      const has2 = p.delay2 !== null && Number(p.dur2) > 0;
+      const defaultDelay = has2 ? Number(p.delay2) : 120;
+      const defaultDur = has2 ? Number(p.dur2) : (PROTOCOLS[p.protocolKey]?.lateDur || 10);
+
+      document.getElementById("modalLateDelay").value = defaultDelay;
+      document.getElementById("modalLateDur").value = defaultDur;
+      document.getElementById("modalRemoveLateBtn").style.display = has2 ? "inline-flex" : "none";
+      syncModalExactFromDelay();
+
+      document.getElementById("lateQuickModal").classList.add("open");
+    }
+
+    function closeLateModal() {
+      document.getElementById("lateQuickModal").classList.remove("open");
+    }
+
+    function setModalLateDelay(mins) {
+      document.getElementById("modalLateDelay").value = mins;
+      syncModalExactFromDelay();
+    }
+
+    function setModalLateDur(mins) {
+      document.getElementById("modalLateDur").value = mins;
+    }
+
+    function syncModalExactFromDelay() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const injMin = timeToMin(p.injTime);
+      const delay = Number(document.getElementById("modalLateDelay").value) || 0;
+      document.getElementById("modalLateExact").value = minToTime(injMin + delay);
+    }
+
+    function syncModalDelayFromExact() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const injMin = timeToMin(p.injTime);
+      const targetMin = timeToMin(document.getElementById("modalLateExact").value);
+      let diff = targetMin - injMin;
+      if (diff < 0) diff += 1440;
+      document.getElementById("modalLateDelay").value = diff;
+    }
+
+    function applyLateFromModal() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+
+      const delay2 = Math.max(10, Number(document.getElementById("modalLateDelay").value) || 120);
+      const dur2 = Math.max(1, Number(document.getElementById("modalLateDur").value) || 10);
+
+      p.delay2 = delay2;
+      p.dur2 = dur2;
       saveToStorage();
+      closeLateModal();
       renderAll();
+      showToast(`⏱️ ${p.name}: 2ª imagen a +${delay2}' (${dur2}' en máquina)`);
+    }
+
+    function removeLateFromModal() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+
+      p.delay2 = null;
+      p.dur2 = null;
+      saveToStorage();
+      closeLateModal();
+      renderAll();
+      showToast(`Quitada 2ª imagen a ${p.name}`);
     }
 
     function deletePatient(id) {
@@ -1902,7 +2778,7 @@
 
     function resetForm() {
       document.getElementById("editId").value = "";
-      document.getElementById("drawerHeading").innerHTML = `<span>🖊️ Apuntar Nuevo Paciente / Buscar Hueco en Máquina</span>`;
+      document.getElementById("drawerHeading").innerHTML = `<span>🖊️ Apuntar Nuevo Paciente / Buscar 1er Hueco Libre</span>`;
       document.getElementById("cancelEditBtn").style.display = "none";
       document.getElementById("savePatientBtn").textContent = "🖊️ Escribir en Pizarra";
 
@@ -1921,7 +2797,7 @@
     }
 
     // =========================================================================
-    // RENDERIZADO DE LA PIZARRA FÍSICA (4 BOXES FIJOS), ALERTAS Y CRONOGRAMA
+    // 7. RENDERIZADO DE PIZARRA, INDICADORES Y CRONOGRAMA HORIZONTAL
     // =========================================================================
     function renderAll() {
       patients.sort((a, b) => timeToMin(a.injTime) - timeToMin(b.injTime));
@@ -1932,6 +2808,7 @@
       renderPhysicalBoard(analysis);
       renderTimeline(analysis);
       updateLivePreview();
+      setTimeout(resizeCanvasPreserveInk, 40);
     }
 
     function renderStatusStrip(analysis) {
@@ -1941,18 +2818,25 @@
       const occupiedBoxesNow = new Set();
 
       for (const p of analysis.computed) {
+        if (p.flowState === "machine") {
+          inMachine = { p, end: p.hasPhase2 && nowMin > p.img1End ? p.img2End : p.img1End };
+        }
         for (const s of p.machineSlots) {
-          if (nowMin >= s.start && nowMin < s.end) {
-            inMachine = { p, slot: s };
-          } else if (s.start > nowMin) {
+          if (!inMachine && nowMin >= s.start && nowMin < s.end && p.flowState !== "done") {
+            inMachine = { p, end: s.end };
+          } else if (s.start > nowMin && p.flowState !== "done") {
             if (!nextMachine || s.start < nextMachine.slot.start) {
               nextMachine = { p, slot: s };
             }
           }
         }
-        for (const b of p.boxSlots) {
-          if (nowMin >= b.start && nowMin < b.end) {
-            occupiedBoxesNow.add(b.box);
+        if (p.flowState === "box" && Number(p.box) >= 1 && Number(p.box) <= 4) {
+          occupiedBoxesNow.add(Number(p.box));
+        } else {
+          for (const b of p.boxSlots) {
+            if (nowMin >= b.start && nowMin < b.end) {
+              occupiedBoxesNow.add(b.box);
+            }
           }
         }
       }
@@ -1961,17 +2845,17 @@
 
       document.getElementById("statusStrip").innerHTML = `
         <div class="stat-magnet-card">
-          <span class="stat-magnet-dot" style="background:radial-gradient(circle at 35% 35%, #4ade80, #15803d);"></span>
-          <div class="stat-lbl">En Máquina PET Ahora</div>
-          <div class="stat-val" style="color:${inMachine ? "var(--marker-green)" : "#64748b"};">
-            ${inMachine ? escapeHtml(inMachine.p.name) : "Libre ahora"}
+          <span class="stat-magnet-dot" style="background:radial-gradient(circle at 35% 35%, ${inMachine ? "#f87171, #dc2626" : "#4ade80, #15803d"});"></span>
+          <div class="stat-lbl">Máquina PET-TAC</div>
+          <div class="stat-val" style="color:${inMachine ? "var(--marker-red)" : "var(--marker-green)"};">
+            ${inMachine ? `OCUPADA hasta ${minToTime(inMachine.end)}` : "LIBRE AHORA"}
           </div>
-          <div class="stat-sub">${inMachine ? `Sale a las ${minToTime(inMachine.slot.end)}` : "Sin paciente dentro"}</div>
+          <div class="stat-sub">${inMachine ? `Dentro: ${escapeHtml(inMachine.p.name)}` : "Lista para adquisición"}</div>
         </div>
 
         <div class="stat-magnet-card">
           <span class="stat-magnet-dot" style="background:radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8);"></span>
-          <div class="stat-lbl">Siguiente en Máquina</div>
+          <div class="stat-lbl">Próximo Turno Máquina</div>
           <div class="stat-val" style="color:var(--marker-blue);">
             ${nextMachine ? `${minToTime(nextMachine.slot.start)} · ${escapeHtml(nextMachine.p.name)}` : "Sin pendientes"}
           </div>
@@ -1980,18 +2864,18 @@
 
         <div class="stat-magnet-card">
           <span class="stat-magnet-dot" style="background:radial-gradient(circle at 35% 35%, #facc15, #ca8a04);"></span>
-          <div class="stat-lbl">Boxes Libres Ahora</div>
+          <div class="stat-lbl">Boxes Libres</div>
           <div class="stat-val">${freeBoxes} de 4 libres</div>
           <div class="stat-sub">${occupiedBoxesNow.size ? `En reposo: Box ${[...occupiedBoxesNow].sort().join(", ")}` : "Todos disponibles"}</div>
         </div>
 
         <div class="stat-magnet-card">
           <span class="stat-magnet-dot" style="background:radial-gradient(circle at 35% 35%, ${analysis.machineConflicts.length ? "#f87171, #dc2626" : "#4ade80, #15803d"});"></span>
-          <div class="stat-lbl">Estado Pizarra</div>
+          <div class="stat-lbl">Control Solapes</div>
           <div class="stat-val" style="color:${analysis.machineConflicts.length ? "var(--marker-red)" : "var(--marker-green)"};">
-            ${analysis.machineConflicts.length ? `${analysis.machineConflicts.length} Solape(s)` : "Todo Cuadrado"}
+            ${analysis.machineConflicts.length ? `${analysis.machineConflicts.length} Conflicto(s)` : "Sin Solapes"}
           </div>
-          <div class="stat-sub">${patients.length} paciente(s) apuntado(s)</div>
+          <div class="stat-sub">${patients.length} paciente(s) en turno</div>
         </div>
       `;
     }
@@ -2025,7 +2909,6 @@
       const extraArea = document.getElementById("extraPatientsArea");
       const nowMin = getCurrentMinutes();
 
-      // Agrupar pacientes por Box (1 a 4) y separar los de "Directo Sala" (Box 0) o turnos extra
       const byBox = { 1: [], 2: [], 3: [], 4: [] };
       const extraPatients = [];
 
@@ -2043,14 +2926,11 @@
       for (let boxNum = 1; boxNum <= 4; boxNum++) {
         const boxList = byBox[boxNum];
 
-        // Si en un mismo box hay varios pacientes a lo largo del día, priorizamos el activo/pendiente
-        // y si hay un 2º turno en ese mismo box, lo mostramos también en la fila o en turnos extra
         let primary = null;
         if (boxList.length === 1) {
           primary = boxList[0];
         } else if (boxList.length > 1) {
-          // Buscar el primero que aún no haya terminado, o el último si todos acabaron
-          primary = boxList.find(p => p.finalEnd > nowMin) || boxList[boxList.length - 1];
+          primary = boxList.find(p => p.flowState !== "done") || boxList[boxList.length - 1];
           boxList.forEach(p => {
             if (p.id !== primary.id) extraPatients.push(p);
           });
@@ -2064,11 +2944,11 @@
                   <span class="box-num-label">BOX</span>
                   <div class="box-num-big">${boxNum}</div>
                 </div>
-                <button class="btn btn-sm no-print" style="margin-top:4px;" onclick="assignToBoxQuick(${boxNum})">+ Apuntar</button>
+                <button class="btn btn-sm no-print" style="margin-top:4px;" onclick="assignToBoxQuick(${boxNum})">+ Asignar</button>
               </div>
-              <div class="board-cell" style="grid-column: span 5;">
+              <div class="board-cell" style="grid-column: span 6;">
                 <div class="empty-box-hint">
-                  <span>Box ${boxNum} libre · Listo para apuntar paciente</span>
+                  <span>Box ${boxNum} libre · Listo para asignar paciente</span>
                 </div>
               </div>
             </div>
@@ -2080,12 +2960,11 @@
 
       container.innerHTML = rowsHtml;
 
-      // Renderizar pacientes adicionales (Directo Sala o turnos anteriores/posteriores del mismo Box)
       if (extraPatients.length > 0) {
         extraPatients.sort((a, b) => a.injMin - b.injMin);
         extraArea.innerHTML = `
           <div style="font-family:var(--font-marker); font-size:1.25rem; color:#475569; margin-bottom:0.4rem;">
-            📌 Otros turnos / Directo a Sala (${extraPatients.length})
+            📌 Lista de Espera / Turnos Secuenciales o Directo a Sala (${extraPatients.length})
           </div>
           <div class="physical-board-wrapper" style="margin-bottom:0;">
             ${extraPatients.map(p => buildPatientBoardRowHtml(p, p.box, analysis.alertsById[p.id], nowMin)).join("")}
@@ -2097,11 +2976,12 @@
     }
 
     function buildPatientBoardRowHtml(p, boxNum, alerts, nowMin) {
-      const inMachine = p.machineSlots.some(s => nowMin >= s.start && nowMin < s.end);
+      const inMachineAuto = p.machineSlots.some(s => nowMin >= s.start && nowMin < s.end);
+      const isMachine = p.flowState === "machine" || (p.flowState !== "done" && inMachineAuto);
+      const isDone = p.flowState === "done";
       const hasConflict = alerts.machine.length > 0 || alerts.box.length > 0;
-      const rowCls = hasConflict ? "has-conflict" : inMachine ? "is-active-machine" : "";
-      const proto = PROTOCOLS[p.protocolKey];
-      const canLate = (proto && proto.allowLate) || p.hasPhase2;
+      const rowCls = hasConflict ? "has-conflict" : isDone ? "is-completed" : isMachine ? "is-active-machine" : "";
+      const flowObj = FLOW_STATES.find(s => s.key === p.flowState) || FLOW_STATES[0];
 
       return `
         <div class="box-slot-row ${rowCls}">
@@ -2110,49 +2990,60 @@
               <span class="box-num-label">${Number(boxNum) === 0 ? "SALA" : "BOX"}</span>
               <div class="box-num-big">${Number(boxNum) === 0 ? "☢️" : boxNum}</div>
             </div>
-            ${inMachine ? `<span style="font-size:0.68rem; font-weight:800; color:var(--marker-green); margin-top:2px;">EN MÁQUINA</span>` : ""}
           </div>
 
           <div class="board-cell">
             <div class="marker-patient-name">${escapeHtml(p.name)}</div>
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:2px;">
               <span class="proto-badge badge-${p.tracer}">${escapeHtml(p.protocolName)}</span>
-              ${p.notes ? `<span style="font-size:0.76rem; color:#475569; font-weight:600;">· ${escapeHtml(p.notes)}</span>` : ""}
+              ${p.notes ? `<span style="font-size:0.78rem; color:#334155; font-weight:700;">· ${escapeHtml(p.notes)}</span>` : ""}
             </div>
-            ${alerts.machine.map(m => `<div style="font-size:0.74rem; color:var(--marker-red); font-weight:800; margin-top:3px;">⛔ ${m}</div>`).join("")}
-            ${alerts.box.map(b => `<div style="font-size:0.74rem; color:#b45309; font-weight:800; margin-top:3px;">⚠️ ${b}</div>`).join("")}
+            ${alerts.machine.map(m => `<div style="font-size:0.75rem; color:var(--marker-red); font-weight:800; margin-top:3px;">⛔ ${m}</div>`).join("")}
+            ${alerts.box.map(b => `<div style="font-size:0.75rem; color:#b45309; font-weight:800; margin-top:3px;">⚠️ ${b}</div>`).join("")}
           </div>
 
           <div class="mobile-times-grid">
             <div class="board-cell time-block-inner">
               <span class="mobile-col-lbl">Inyección</span>
-              <div class="marker-time-big">${p.injTime}</div>
+              <div class="inj-cell-wrap">
+                <div class="marker-time-big">${p.injTime}</div>
+                <div class="nudge-mini-row no-print">
+                  <button type="button" class="nudge-chip" onclick="nudgePatientInj('${p.id}', -5)" title="Adelantar 5 min">-5'</button>
+                  <button type="button" class="nudge-chip" onclick="nudgePatientInj('${p.id}', 5)" title="Retrasar 5 min">+5'</button>
+                </div>
+              </div>
             </div>
 
             <div class="board-cell time-block-inner">
               <span class="mobile-col-lbl">1ª Imagen</span>
-              <div class="marker-time-big ${inMachine ? "marker-time-green" : ""}">
+              <div class="marker-time-big ${isMachine ? "marker-time-green" : ""}">
                 ${minToTime(p.img1Start)} – ${minToTime(p.img1End)}
               </div>
-              <span style="font-size:0.7rem; color:#64748b;">+${p.delay1}' · ${p.dur1}'</span>
+              <span style="font-size:0.7rem; color:#64748b;">+${p.delay1}' · Dur. ${p.dur1}'</span>
             </div>
 
             <div class="board-cell time-block-inner">
               <span class="mobile-col-lbl">2ª / Tardía</span>
               ${p.hasPhase2
-                ? `<div class="marker-time-big marker-time-red">${minToTime(p.img2Start)} – ${minToTime(p.img2End)}</div>
-                   <span style="font-size:0.7rem; color:#991b1b;">+${p.delay2}' · ${p.dur2}'</span>`
+                ? `<div class="clickable-phase2" onclick="openLateModal('${p.id}')" title="Pulsa para ajustar minutos o duración de esta 2ª imagen">
+                     <div class="marker-time-big marker-time-red">${minToTime(p.img2Start)} – ${minToTime(p.img2End)}</div>
+                     <span style="font-size:0.7rem; color:#991b1b; font-weight:700;">+${p.delay2}' · Dur. ${p.dur2}' ✎</span>
+                   </div>`
                 : `<div class="marker-time-big" style="color:#cbd5e1;">—</div>`}
             </div>
           </div>
 
-          <div class="board-cell no-print" style="flex-direction:row; flex-wrap:wrap; gap:0.35rem; align-items:center; justify-content:flex-end;">
-            ${canLate ? `
-              <button class="btn btn-sm ${p.hasPhase2 ? "btn-red" : ""}" onclick="toggleLateQuick('${p.id}')" title="Añadir o quitar adquisición tardía (+120')">
-                ${p.hasPhase2 ? "Quitar 2ª" : "+ Tardía"}
-              </button>
-            ` : ""}
-            <button class="btn btn-sm" onclick="editPatient('${p.id}')" title="Editar">✏️</button>
+          <div class="board-cell no-print" style="align-items:center;">
+            <button type="button" class="flow-status-btn ${flowObj.cls}" onclick="cycleFlowState('${p.id}')" title="Pulsa para cambiar estado del paciente">
+              ${flowObj.label}
+            </button>
+          </div>
+
+          <div class="board-cell no-print" style="flex-direction:row; flex-wrap:wrap; gap:0.3rem; align-items:center; justify-content:center;">
+            <button class="btn btn-sm ${p.hasPhase2 ? "btn-red" : ""}" onclick="openLateModal('${p.id}')" title="Configurar o modificar 2ª imagen / tardía variable">
+              ${p.hasPhase2 ? "⏱️ 2ª Img" : "+ Tardía"}
+            </button>
+            <button class="btn btn-sm" onclick="editPatient('${p.id}')" title="Editar paciente">✏️</button>
             <button class="btn btn-red btn-sm" onclick="deletePatient('${p.id}')" title="Borrar de pizarra">🧽</button>
           </div>
         </div>
@@ -2160,7 +3051,7 @@
     }
 
     // =========================================================================
-    // CRONOGRAMA VISUAL HORIZONTAL
+    // 8. CRONOGRAMA VISUAL HORIZONTAL (MÁQUINA + BOX 1..4)
     // =========================================================================
     function renderTimeline(analysis) {
       const container = document.getElementById("timelineContainer");
@@ -2197,7 +3088,6 @@
         nowHtml = `<div class="now-marker" style="left:${pct(nowMin)}%;"><span class="now-badge">${minToTime(nowMin)}</span></div>`;
       }
 
-      // Bloques de la MÁQUINA PET-TAC
       let machineBlocks = "";
       analysis.computed.forEach(p => {
         const hasErr = analysis.alertsById[p.id].machine.length > 0;
@@ -2212,18 +3102,17 @@
                  onclick="editPatient('${p.id}')"
                  title="${p.name} (Box ${p.box || "Sala"}) · ${s.label}: ${minToTime(s.start)}-${minToTime(s.end)}">
               <span>${boxPrefix}${escapeHtml(p.name)}</span>
-              <span style="font-size:0.64rem; opacity:0.85;">${minToTime(s.start)}-${minToTime(s.end)}</span>
+              <span style="font-size:0.65rem; opacity:0.85;">${minToTime(s.start)}-${minToTime(s.end)}</span>
             </div>
           `;
         });
       });
 
-      // Filas BOX 1 a BOX 4
       let boxLanesHtml = "";
       for (let b = 1; b <= 4; b++) {
         let bBlocks = "";
         analysis.computed.forEach(p => {
-          if (Number(p.box) !== b) return;
+          if (Number(p.box) !== b || p.flowState === "done") return;
           const hasBoxErr = analysis.alertsById[p.id].box.length > 0;
           p.boxSlots.forEach(bs => {
             const left = Math.max(0, pct(bs.start));
@@ -2259,7 +3148,7 @@
             <div class="tl-track">${ticksHtml}</div>
           </div>
           <div class="tl-lane machine-lane">
-            <div class="tl-resource-col">☢️ PET-TAC</div>
+            <div class="tl-resource-col">☢️ MÁQUINA PET</div>
             <div class="tl-track">
               ${gridHtml}
               ${nowHtml}
@@ -2271,15 +3160,16 @@
       `;
     }
 
+    // Colores según requisito: azul FDG, rojo PSMA, verde Colina, negro otros
     function getTracerBlockColors(tracer) {
-      if (tracer === "fdg") return "background:#dbeafe; border-color:#2563eb; color:#1e3a8a;";
-      if (tracer === "psma") return "background:#f3e8ff; border-color:#7c3aed; color:#4c1d95;";
-      if (tracer === "colina") return "background:#dcfce7; border-color:#16a34a; color:#14532d;";
-      return "background:#fef3c7; border-color:#d97706; color:#78350f;";
+      if (tracer === "fdg") return "background:#dbeafe; border-color:#1d4ed8; color:#1e3a8a;";
+      if (tracer === "psma") return "background:#fee2e2; border-color:#dc2626; color:#991b1b;";
+      if (tracer === "colina") return "background:#dcfce7; border-color:#15803d; color:#14532d;";
+      return "background:#f1f5f9; border-color:#0f172a; color:#0f172a;";
     }
 
     // =========================================================================
-    // EJEMPLO REAL DE PIZARRA, EXPORTACIÓN EXCEL, IMPRESIÓN Y LOCALSTORAGE
+    // 9. EJEMPLO PSMA, EXPORTACIÓN CSV, IMPRESIÓN Y LOCALSTORAGE
     // =========================================================================
     function loadBoardExample() {
       patients = [
@@ -2295,7 +3185,8 @@
           delay2: 120,
           dur2: 10,
           notes: "1 amp. Furosemida 10' antes",
-          injTime: "15:00"
+          injTime: "15:00",
+          flowState: "box"
         },
         {
           id: "ex_manuel",
@@ -2309,7 +3200,8 @@
           delay2: 120,
           dur2: 10,
           notes: "",
-          injTime: "15:20"
+          injTime: "15:20",
+          flowState: "box"
         },
         {
           id: "ex_mjesus",
@@ -2323,32 +3215,33 @@
           delay2: 120,
           dur2: 10,
           notes: "",
-          injTime: "15:40"
+          injTime: "15:40",
+          flowState: "wait"
         }
       ];
       saveToStorage();
       resetForm();
       renderAll();
-      showToast("📋 Ejemplo PSMA cargado (Jorge, Manuel y Mª Jesús)");
+      showToast("📋 Ejemplo Pizarra PSMA cargado");
     }
 
     function confirmClearBoard() {
-      if (patients.length === 0) return;
       const btn = document.getElementById("clearBoardBtn");
       if (btn.dataset.armed === "1") {
         patients = [];
         saveToStorage();
+        clearFreehandInk();
         resetForm();
         renderAll();
         btn.dataset.armed = "0";
-        btn.textContent = "🧽 Borrar todo";
-        showToast("🧽 Pizarra limpia");
+        btn.textContent = "🧽 Borrar Todo";
+        showToast("🧽 Pizarra y tinta borradas por completo");
       } else {
         btn.dataset.armed = "1";
         btn.textContent = "⚠️ Pulsa otra vez";
         setTimeout(() => {
           btn.dataset.armed = "0";
-          btn.textContent = "🧽 Borrar todo";
+          btn.textContent = "🧽 Borrar Todo";
         }, 3500);
       }
     }
@@ -2359,7 +3252,7 @@
         return;
       }
       const computed = patients.map(computeSchedule);
-      const header = ["BOX", "PACIENTE", "PROTOCOLO", "INYECCION", "INICIO_1_IMG", "FIN_1_IMG", "INICIO_2_IMG", "FIN_2_IMG", "NOTAS"];
+      const header = ["BOX", "PACIENTE", "PROTOCOLO", "INYECCION", "INICIO_1_IMG", "FIN_1_IMG", "INICIO_2_IMG", "FIN_2_IMG", "ESTADO", "NOTAS"];
       const rows = computed.map(p => [
         p.box === 0 ? "SALA" : `BOX ${p.box}`,
         `"${p.name.replace(/"/g, '""')}"`,
@@ -2369,6 +3262,7 @@
         minToTime(p.img1End),
         p.hasPhase2 ? minToTime(p.img2Start) : "",
         p.hasPhase2 ? minToTime(p.img2End) : "",
+        p.flowState,
         `"${(p.notes || "").replace(/"/g, '""')}"`
       ]);
 
@@ -2382,7 +3276,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("📊 Excel (CSV) descargado");
+      showToast("📊 CSV exportado");
     }
 
     function updateBuffer() {
@@ -2408,7 +3302,11 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) patients = JSON.parse(saved);
         const postit = localStorage.getItem(POSTIT_KEY);
-        if (postit !== null) document.getElementById("shiftPostit").value = postit;
+        if (postit !== null) {
+          document.getElementById("shiftPostit").value = postit;
+        } else {
+          document.getElementById("shiftPostit").value = "Calibración OK - Furosemida en nevera";
+        }
         const buf = localStorage.getItem(BUFFER_KEY);
         if (buf !== null) {
           machineBuffer = Number(buf) || 0;
@@ -2444,7 +3342,11 @@
     window.addEventListener("DOMContentLoaded", () => {
       loadFromStorage();
       onProtocolChange();
+      if (window.innerWidth < 768) {
+        toggleFormPanel(false);
+      }
       renderAll();
+      initFreehandCanvas();
       updateClock();
       setInterval(updateClock, 1000);
       setInterval(renderAll, 30000);
