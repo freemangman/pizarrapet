@@ -1435,9 +1435,11 @@
             <label for="protocolSelect">Protocolo Clínico PET-TAC</label>
             <select id="protocolSelect" onchange="onProtocolChange()">
               <optgroup label="18F-FDG (Glucosa)">
-                <option value="fdg_std">18F-FDG Estándar / Tumores (Reposo 60', Máquina 20')</option>
-                <option value="fdg_wb">18F-FDG Cuerpo Completo / WB (Reposo 60', Máquina 30')</option>
-                <option value="fdg_vasculitis">18F-FDG Vasculitis / Nódulo Pulmonar (Reposo 90', Máquina 30')</option>
+                <option value="fdg_wb">18F-FDG WB (Cuerpo) / Tumores (Reposo 60', Máquina 20')</option>
+                <option value="fdg_cpo_comp">18F-FDG Cuerpo Completo (Reposo 60', Máquina 30')</option>
+                <option value="fdg_cyc">18F-FDG Cabeza y Cuello / C y C (Reposo 60', Máquina 30')</option>
+                <option value="fdg_nodulo">18F-FDG Nódulo Pulmonar Solitario (Reposo 60', 20' + Tardía 120')</option>
+                <option value="fdg_vasculitis">18F-FDG Vasculitis (Reposo 90', Máquina 30')</option>
                 <option value="fdg_cerebral">18F-FDG Cerebral Metabólico (Reposo 30', Máquina 10')</option>
                 <option value="fdg_cardio">18F-FDG Cardiológico / Endocarditis (Reposo 90', Máquina 20')</option>
               </optgroup>
@@ -1448,6 +1450,7 @@
                 <option value="colina_prostata_20">18F-Colina Ca Próstata (Inm. +0' [10'] y +60' [20'])</option>
                 <option value="colina_prostata_10">18F-Colina Ca Próstata (Inm. +0' [10'] y +60' [10'])</option>
                 <option value="colina_paratiroides">18F-Colina Paratiroides (+10' [10'] y +60' [10'])</option>
+                <option value="colina_cerebral">18F-Colina Tumor Cerebral (Reposo 50', Máquina 15')</option>
                 <option value="colina_hepato">18F-Colina Hepatocarcinoma (Reposo 60', Máquina 20')</option>
               </optgroup>
               <optgroup label="18F-DOPA y Amiloide">
@@ -1705,9 +1708,9 @@
     // CATÁLOGO COMPLETO DE PROTOCOLOS CLÍNICOS PET-TAC
     // =========================================================================
     const PROTOCOLS = {
-      fdg_std: {
-        name: "18F-FDG Estándar / Tumores",
-        short: "FDG (20')",
+      fdg_wb: {
+        name: "18F-FDG WB (Cuerpo) / Tumores",
+        short: "FDG WB (20')",
         tracer: "fdg",
         delay1: 60,
         dur1: 20,
@@ -1715,11 +1718,11 @@
         dur2: null,
         allowLate: true,
         lateDur: 15,
-        prep: "Ayunas 6h (DM 4h) · Glucemia <200 · Reposo 60' · Máquina 20'"
+        prep: "Ayunas 6h (DM 4h) · Glucemia <200 · Reposo 60' · WB Cuerpo 20'"
       },
-      fdg_wb: {
-        name: "18F-FDG Cuerpo Completo / WB",
-        short: "FDG WB (30')",
+      fdg_cpo_comp: {
+        name: "18F-FDG Cuerpo Completo",
+        short: "FDG Cpo Comp (30')",
         tracer: "fdg",
         delay1: 60,
         dur1: 30,
@@ -1729,9 +1732,33 @@
         lateDur: 15,
         prep: "Ayunas 6h · Glucemia <200 · Reposo 60' · Cuerpo completo 30'"
       },
+      fdg_cyc: {
+        name: "18F-FDG Cabeza y Cuello (C y C)",
+        short: "FDG C y C (30')",
+        tracer: "fdg",
+        delay1: 60,
+        dur1: 30,
+        delay2: null,
+        dur2: null,
+        allowLate: true,
+        lateDur: 15,
+        prep: "Ayunas 6h · Glucemia <200 · Reposo 60' · Cabeza y Cuello 30'"
+      },
+      fdg_nodulo: {
+        name: "18F-FDG Nódulo Pulmonar Solitario",
+        short: "FDG Nódulo (+120')",
+        tracer: "fdg",
+        delay1: 60,
+        dur1: 20,
+        delay2: 120,
+        dur2: 10,
+        allowLate: true,
+        lateDur: 10,
+        prep: "Ayunas 6h · Reposo 60' -> 1ª Img (20') -> Tardía a los +120' desde inyección (10')"
+      },
       fdg_vasculitis: {
-        name: "18F-FDG Vasculitis / Nódulo Pulmonar",
-        short: "FDG Vasculitis",
+        name: "18F-FDG Vasculitis",
+        short: "FDG Vasculitis (30')",
         tracer: "fdg",
         delay1: 90,
         dur1: 30,
@@ -1739,7 +1766,7 @@
         dur2: null,
         allowLate: true,
         lateDur: 15,
-        prep: "Ayunas 6h · Reposo 90' · Máquina 30' (+ opción 2ª imagen tardía +120' de 15')"
+        prep: "Ayunas 6h · Reposo 90' · Máquina 30' (+ probable tardía a +120')"
       },
       fdg_cerebral: {
         name: "18F-FDG Cerebral Metabólico",
@@ -1812,6 +1839,18 @@
         allowLate: false,
         lateDur: 10,
         prep: "1ª Img a +10' (10') -> vuelve a box -> 2ª Img a +60' desde inyección (10')"
+      },
+      colina_cerebral: {
+        name: "18F-Colina Tumor Cerebral",
+        short: "Colina Cerebral",
+        tracer: "colina",
+        delay1: 50,
+        dur1: 15,
+        delay2: null,
+        dur2: null,
+        allowLate: false,
+        lateDur: 10,
+        prep: "Ayunas 6h · Reposo 50' · Máquina 15'"
       },
       colina_hepato: {
         name: "18F-Colina Hepatocarcinoma",
