@@ -731,6 +731,151 @@
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
     }
 
+    .inline-board-input {
+      width: 100%;
+      border: none;
+      border-bottom: 2px dashed transparent;
+      background: transparent;
+      font-family: var(--font-marker);
+      font-size: 1.65rem;
+      color: var(--marker-blue);
+      outline: none;
+      padding: 2px 4px;
+      line-height: 1.1;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .inline-board-input:hover,
+    .inline-board-input:focus {
+      border-bottom-color: #93c5fd;
+      background: rgba(239, 246, 255, 0.6);
+      border-radius: 4px;
+    }
+
+    .inline-board-input::placeholder {
+      color: #94a3b8;
+      font-size: 1.35rem;
+    }
+
+    .inline-board-select {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 0.28rem 0.4rem;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .inline-board-select:focus {
+      outline: none;
+      border-color: var(--marker-blue);
+      background: #ffffff;
+    }
+
+    /* Colores rápidos por radiofármaco en el desplegable de cada fila */
+    .inline-board-select.sel-fdg {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .inline-board-select.sel-psma {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+    .inline-board-select.sel-colina {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+    .inline-board-select.sel-otros {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    /* Fila discreta de nota + casilla de pañal */
+    .inline-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 3px;
+    }
+
+    .diaper-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+
+    .diaper-pill input {
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      accent-color: #d97706;
+      cursor: pointer;
+    }
+
+    .diaper-pill.checked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .inline-time-input {
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: var(--font-marker);
+      font-size: 1.55rem;
+      color: var(--marker-blue);
+      text-align: center;
+      width: 92px;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 0;
+    }
+
+    .inline-time-input:hover,
+    .inline-time-input:focus {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      outline: none;
+    }
+
+    .inline-note-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #475569;
+      padding: 2px 4px;
+      margin-top: 2px;
+      outline: none;
+    }
+
+    .inline-note-input:focus {
+      background: #f8fafc;
+      border-radius: 4px;
+    }
+
     .physical-board-head {
       display: none;
     }
@@ -1379,17 +1524,21 @@
         </div>
 
         <div class="magnet-toolbar">
-          <label class="btn btn-sm" style="cursor:default;" title="Margen de limpieza/cambio de camilla entre pacientes">
-            <span>Margen:</span>
-            <select id="bufferSelect" onchange="updateBuffer()" style="border:none; font-weight:800; background:transparent; color:#1d4ed8; cursor:pointer;">
-              <option value="0">0 min</option>
-              <option value="5">5 min</option>
-            </select>
-          </label>
+        <label class="btn btn-sm" style="cursor:default;" title="Margen de limpieza/cambio de camilla entre pacientes">
+          <span>Margen:</span>
+          <select id="bufferSelect" onchange="updateBuffer()" style="border:none; font-weight:800; background:transparent; color:#1d4ed8; cursor:pointer;">
+            <option value="0">0 min</option>
+            <option value="5">5 min</option>
+          </select>
+        </label>
 
-          <button class="btn btn-sm" onclick="loadBoardExample()" title="Cargar ejemplo PSMA de la pizarra">
-            📋 Cargar Ejemplo Pizarra (PSMA)
-          </button>
+        <button class="btn btn-blue btn-sm" onclick="openInfoModal()" title="Ver guía rápida de tiempos, reposo y recomendaciones de enfermería">
+          ℹ️ Info Pruebas
+        </button>
+
+        <button class="btn btn-sm" onclick="loadBoardExample()" title="Cargar ejemplo PSMA de la pizarra">
+          📋 Cargar Ejemplo Pizarra (PSMA)
+        </button>
           <button class="btn btn-sm" onclick="exportCSV()" title="Descargar hoja CSV para Excel">
             📊 Exportar CSV
           </button>
@@ -1403,14 +1552,14 @@
       </header>
 
       <!-- PANEL PLEGABLE DE ALTA / EDICIÓN -->
-      <div class="drawer-toggle-bar no-print" onclick="toggleFormPanel()">
+      <div class="drawer-toggle-bar no-print" onclick="toggleFormPanel()" style="display:none;">
         <div class="drawer-title" id="drawerHeading">
           <span>🖊️ Apuntar Nuevo Paciente / Buscar 1er Hueco Libre</span>
         </div>
         <button type="button" class="btn btn-blue btn-sm" id="drawerToggleBtn">Ocultar ▲</button>
       </div>
 
-      <section class="form-panel no-print" id="formPanel">
+      <section class="form-panel no-print collapsed" id="formPanel" style="display:none;">
         <input type="hidden" id="editId" value="" />
 
         <div class="form-grid">
@@ -1555,7 +1704,7 @@
       </section>
 
       <!-- =====================================================================
-           ZONA DIBUJABLE DE LA PIZARRA (POST-IT + KPI + 4 BOXES + CRONOGRAMA)
+           ZONA DIBUJABLE DE LA PIZARRA (POST-IT + KPI + 4 BOXES)
            ===================================================================== -->
       <div class="board-drawable-zone" id="boardDrawableZone">
         <canvas id="freehandCanvas"></canvas>
@@ -1591,22 +1740,15 @@
           <div id="physicalBoardRows"></div>
         </section>
 
+        <!-- BOTÓN RÁPIDO PARA AÑADIR FILA EXTRA (MÁS DE 4 PACIENTES O DIRECTO SALA) -->
+        <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.5rem; margin-bottom:1rem;">
+          <button type="button" class="btn btn-blue btn-sm" onclick="addExtraPatientRow()">
+            ➕ Añadir otro paciente / Directo a Sala
+          </button>
+        </div>
+
         <!-- LISTA DE ESPERA / TURNOS ADICIONALES EN EL MISMO BOX O DIRECTO A SALA -->
         <div id="extraPatientsArea" style="margin-bottom:1.1rem;"></div>
-
-        <!-- CRONOGRAMA VISUAL HORIZONTAL (MÁQUINA PET-TAC + BOX 1..4) -->
-        <section class="timeline-section">
-          <div class="timeline-top">
-            <h2 class="timeline-title">🕒 Cronograma Visual: Máquina PET-TAC y Boxes (1 a 4)</h2>
-            <div class="timeline-legend">
-              <span class="leg-item"><span class="leg-dot" style="background:#dbeafe; border-color:#1d4ed8;"></span>FDG (Azul)</span>
-              <span class="leg-item"><span class="leg-dot" style="background:#fee2e2; border-color:#dc2626;"></span>PSMA (Rojo)</span>
-              <span class="leg-item"><span class="leg-dot" style="background:#dcfce7; border-color:#15803d;"></span>Colina (Verde)</span>
-              <span class="leg-item"><span class="leg-dot" style="background:#f1f5f9; border-color:#0f172a;"></span>Otros (Negro)</span>
-            </div>
-          </div>
-          <div class="timeline-scroll" id="timelineContainer"></div>
-        </section>
       </div>
 
     </div>
@@ -1697,6 +1839,20 @@
           <button type="button" class="btn" onclick="closeLateModal()">Cancelar</button>
           <button type="button" class="btn btn-green" onclick="applyLateFromModal()">✔ Aplicar Tardía</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE INFORMACIÓN: GUÍA RÁPIDA DE PROTOCOLOS Y RECOMENDACIONES -->
+  <div class="modal-backdrop no-print" id="infoProtocolsModal" onclick="if(event.target===this) closeInfoModal()">
+    <div class="modal-card" style="max-width:740px; max-height:85vh; display:flex; flex-direction:column;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color:var(--marker-blue);">ℹ️ Guía Rápida de Pruebas PET-TAC</h3>
+        <button type="button" class="btn btn-sm" onclick="closeInfoModal()" title="Cerrar ventana">✕</button>
+      </div>
+      <div id="infoProtocolsBody" style="overflow-y:auto; padding-right:0.25rem; display:grid; gap:0.55rem;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:0.85rem; padding-top:0.65rem; border-top:2px dashed #cbd5e1;">
+        <button type="button" class="btn btn-blue" onclick="closeInfoModal()">Cerrar ventana</button>
       </div>
     </div>
   </div>
@@ -1805,7 +1961,7 @@
         prep: "1ª Img a +60' (20') -> vuelve a box -> 2ª Img a +120' desde inyección (10')"
       },
       colina_prostata_20: {
-        name: "18F-Colina Ca Próstata (2ª Img 20')",
+        name: "18F-Colina Ca Próstata (Inm. +0' [10'] y +60' [20'])",
         short: "Colina Próstata (10'+20')",
         tracer: "colina",
         delay1: 0,
@@ -1815,18 +1971,6 @@
         allowLate: false,
         lateDur: 20,
         prep: "Inyección bajo cámara: 1ª Img a +0' (10') -> vuelve a box -> 2ª Img a +60' (20')"
-      },
-      colina_prostata_10: {
-        name: "18F-Colina Ca Próstata (2ª Img 10')",
-        short: "Colina Próstata (10'+10')",
-        tracer: "colina",
-        delay1: 0,
-        dur1: 10,
-        delay2: 60,
-        dur2: 10,
-        allowLate: false,
-        lateDur: 10,
-        prep: "Inyección bajo cámara: 1ª Img a +0' (10') -> vuelve a box -> 2ª Img a +60' (10')"
       },
       colina_paratiroides: {
         name: "18F-Colina Paratiroides",
@@ -1929,20 +2073,129 @@
     let patients = [];
     let machineBuffer = 0;
 
-    // =========================================================================
-    // 1. CAPA DE DIBUJO A MANO ALZADA (CANVAS OVERLAY + UNDO + LOCALSTORAGE)
-    // =========================================================================
+    // Estado de la capa de dibujo a mano alzada
     let currentTool = "pointer";
     let isDrawing = false;
     let lastPt = null;
     let inkHistory = [];
-
     const PEN_STYLES = {
-      black: { color: "#0f172a", width: 3.2 },
-      blue: { color: "#1d4ed8", width: 3.2 },
-      red: { color: "#dc2626", width: 3.5 }
+      black: { color: "#0f172a", width: 3.5 },
+      blue: { color: "#1d4ed8", width: 3.5 },
+      red: { color: "#dc2626", width: 4 }
     };
 
+    // =========================================================================
+    // UTILIDADES DE TIEMPO E INTERVALOS SEMIABIERTOS [inicio, fin)
+    // =========================================================================
+    function timeToMin(str) {
+      if (!str || !str.includes(":")) return 0;
+      const [h, m] = str.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minToTime(totalMin) {
+      const wrapped = ((totalMin % 1440) + 1440) % 1440;
+      const h = Math.floor(wrapped / 60);
+      const m = wrapped % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function getCurrentMinutes() {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function intervalsOverlap(startA, endA, startB, endB, buffer = 0) {
+      return startA < (endB + buffer) && (endA + buffer) > startB;
+    }
+
+    function computeSchedule(p) {
+      const inj = timeToMin(p.injTime);
+      const img1Start = inj + Number(p.delay1);
+      const img1End = img1Start + Number(p.dur1);
+
+      const hasPhase2 = p.delay2 !== null && p.delay2 !== undefined && Number(p.dur2) > 0;
+      const img2Start = hasPhase2 ? inj + Number(p.delay2) : null;
+      const img2End = hasPhase2 ? img2Start + Number(p.dur2) : null;
+
+      const machineSlots = [
+        { phase: 1, start: img1Start, end: img1End, label: hasPhase2 ? "1ª Img" : "Adquisición" }
+      ];
+      if (hasPhase2) {
+        machineSlots.push({ phase: 2, start: img2Start, end: img2End, label: "2ª Img / Tardía" });
+      }
+
+      const boxSlots = [];
+      const boxNum = Number(p.box);
+      if (boxNum >= 1 && boxNum <= 4) {
+        if (img1Start > inj) {
+          boxSlots.push({ box: boxNum, start: inj, end: img1Start, label: "Reposo 1ª" });
+        }
+        if (hasPhase2 && img2Start > img1End) {
+          boxSlots.push({ box: boxNum, start: img1End, end: img2Start, label: "Reposo 2ª" });
+        }
+      }
+
+      return {
+        ...p,
+        injMin: inj,
+        img1Start,
+        img1End,
+        hasPhase2,
+        img2Start,
+        img2End,
+        finalEnd: hasPhase2 ? img2End : img1End,
+        machineSlots,
+        boxSlots
+      };
+    }
+
+    function analyzeAll(list) {
+      const computed = list.map(computeSchedule);
+      const machineConflicts = [];
+      const boxConflicts = [];
+      const alertsById = {};
+
+      computed.forEach(p => {
+        alertsById[p.id] = { machine: [], box: [] };
+      });
+
+      for (let i = 0; i < computed.length; i++) {
+        for (let j = i + 1; j < computed.length; j++) {
+          const a = computed[i];
+          const b = computed[j];
+          if (a.flowState === "done" || b.flowState === "done") continue;
+
+          for (const sA of a.machineSlots) {
+            for (const sB of b.machineSlots) {
+              if (intervalsOverlap(sA.start, sA.end, sB.start, sB.end, machineBuffer)) {
+                alertsById[a.id].machine.push(`Pisa máquina con ${b.name} (${minToTime(sB.start)}-${minToTime(sB.end)})`);
+                alertsById[b.id].machine.push(`Pisa máquina con ${a.name} (${minToTime(sA.start)}-${minToTime(sA.end)})`);
+                machineConflicts.push({ pA: a, slotA: sA, pB: b, slotB: sB });
+              }
+            }
+          }
+
+          if (Number(a.box) >= 1 && Number(a.box) === Number(b.box)) {
+            for (const bA of a.boxSlots) {
+              for (const bB of b.boxSlots) {
+                if (intervalsOverlap(bA.start, bA.end, bB.start, bB.end, 0)) {
+                  alertsById[a.id].box.push(`Coincide en Box ${a.box} con ${b.name}`);
+                  alertsById[b.id].box.push(`Coincide en Box ${b.box} con ${a.name}`);
+                  boxConflicts.push({ pA: a, pB: b, box: a.box });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return { computed, machineConflicts, boxConflicts, alertsById };
+    }
+
+    // =========================================================================
+    // HERRAMIENTAS DE ROTULADOR, ACCIONES RÁPIDAS Y MODAL DE TARDÍA VARIABLE
+    // =========================================================================
     function setTool(tool) {
       currentTool = tool;
       document.querySelectorAll(".tool-chip").forEach(btn => btn.classList.remove("active"));
@@ -1961,14 +2214,282 @@
         pill.classList.remove("visible");
       } else if (tool === "eraser") {
         canvas.classList.add("eraser-active");
-        pill.classList.add("visible");
         pillText.textContent = "🧽 Modo Borrador Activo";
+        pill.classList.add("visible");
       } else {
         canvas.classList.add("drawing-active");
+        const labels = { black: "Negro", blue: "Azul", red: "Rojo" };
+        pillText.textContent = `🖊️ Rotulador ${labels[tool] || ""} Activo`;
         pill.classList.add("visible");
-        const names = { black: "Rotulador Negro", blue: "Rotulador Azul", red: "Rotulador Rojo" };
-        pillText.textContent = `🖊️ ${names[tool]} Activo`;
       }
+    }
+
+    function nudgePatientInj(id, deltaMin) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      p.injTime = minToTime(timeToMin(p.injTime) + deltaMin);
+      saveToStorage();
+      renderAll();
+    }
+
+    function cycleFlowState(id) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const idx = FLOW_STATES.findIndex(s => s.key === p.flowState);
+      const next = FLOW_STATES[(idx + 1) % FLOW_STATES.length];
+      p.flowState = next.key;
+      saveToStorage();
+      renderAll();
+    }
+
+    function deletePatient(id) {
+      const p = patients.find(item => item.id === id);
+      patients = patients.filter(item => item.id !== id);
+      saveToStorage();
+      renderAll();
+      if (p) showToast(`🧽 Borrado de pizarra: ${p.name}`);
+    }
+
+    function resetForm() {
+      const editEl = document.getElementById("editId");
+      if (editEl) editEl.value = "";
+    }
+
+    function openLateModal(id) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("lateModalPatientId").value = p.id;
+      document.getElementById("lateModalTitle").textContent = `⏱️ Tardía: ${p.name}`;
+      document.getElementById("lateModalSubtitle").textContent = `Inyección a las ${p.injTime} · 1ª Imagen: ${minToTime(timeToMin(p.injTime) + Number(p.delay1))}`;
+      const delay = p.delay2 !== null && p.delay2 !== undefined ? Number(p.delay2) : 120;
+      const dur = p.dur2 ? Number(p.dur2) : 10;
+      document.getElementById("modalLateDelay").value = delay;
+      document.getElementById("modalLateDur").value = dur;
+      syncModalExactFromDelay();
+      document.getElementById("modalRemoveLateBtn").style.display = (p.delay2 !== null && p.dur2 > 0) ? "inline-flex" : "none";
+      document.getElementById("lateQuickModal").classList.add("open");
+    }
+
+    function closeLateModal() {
+      document.getElementById("lateQuickModal").classList.remove("open");
+    }
+
+    function syncModalExactFromDelay() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const delay = Number(document.getElementById("modalLateDelay").value) || 0;
+      document.getElementById("modalLateExact").value = minToTime(timeToMin(p.injTime) + delay);
+    }
+
+    function syncModalDelayFromExact() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      const exact = document.getElementById("modalLateExact").value;
+      if (!exact) return;
+      let diff = timeToMin(exact) - timeToMin(p.injTime);
+      if (diff < 0) diff += 1440;
+      document.getElementById("modalLateDelay").value = diff;
+    }
+
+    function setModalLateDelay(min) {
+      document.getElementById("modalLateDelay").value = min;
+      syncModalExactFromDelay();
+    }
+
+    function setModalLateDur(min) {
+      document.getElementById("modalLateDur").value = min;
+    }
+
+    function applyLateFromModal() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      p.delay2 = Math.max(1, Number(document.getElementById("modalLateDelay").value) || 120);
+      p.dur2 = Math.max(1, Number(document.getElementById("modalLateDur").value) || 10);
+      saveToStorage();
+      closeLateModal();
+      renderAll();
+      showToast(`⏱️ 2ª Imagen actualizada para ${p.name} (+${p.delay2}' · ${p.dur2}')`);
+    }
+
+    function removeLateFromModal() {
+      const id = document.getElementById("lateModalPatientId").value;
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+      p.delay2 = null;
+      p.dur2 = null;
+      saveToStorage();
+      closeLateModal();
+      renderAll();
+      showToast(`🗑️ 2ª Imagen eliminada para ${p.name}`);
+    }
+
+    function openInfoModal() {
+      const body = document.getElementById("infoProtocolsBody");
+      const styles = {
+        fdg: { bg: "#eff6ff", border: "#93c5fd", title: "#1e3a8a", dot: "🔵" },
+        psma: { bg: "#fef2f2", border: "#fca5a5", title: "#991b1b", dot: "🔴" },
+        colina: { bg: "#f0fdf4", border: "#86efac", title: "#166534", dot: "🟢" },
+        otros: { bg: "#f8fafc", border: "#cbd5e1", title: "#0f172a", dot: "⚫" }
+      };
+
+      body.innerHTML = Object.entries(PROTOCOLS)
+        .filter(([key]) => key !== "custom")
+        .map(([, proto]) => {
+          const st = styles[proto.tracer] || styles.otros;
+          const img2Txt = (proto.delay2 !== null && proto.dur2)
+            ? ` · <b>2ª Img:</b> +${proto.delay2}' (${proto.dur2}')`
+            : "";
+          return `
+            <div style="background:${st.bg}; border:1.5px solid ${st.border}; border-radius:10px; padding:0.65rem 0.85rem;">
+              <div style="font-weight:800; font-size:0.9rem; color:${st.title};">
+                ${st.dot} ${escapeHtml(proto.name)}
+              </div>
+              <div style="font-size:0.8rem; color:#0f172a; margin-top:3px;">
+                <b>Reposo:</b> ${proto.delay1}' · <b>1ª Img:</b> ${proto.dur1}'${img2Txt}
+              </div>
+              <div style="font-size:0.78rem; color:#334155; margin-top:3px;">
+                📝 ${escapeHtml(proto.prep)}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      document.getElementById("infoProtocolsModal").classList.add("open");
+    }
+
+    function closeInfoModal() {
+      document.getElementById("infoProtocolsModal").classList.remove("open");
+    }
+
+    // =========================================================================
+    // 5. INTERFAZ DEL FORMULARIO Y EDICIÓN DIRECTA EN LA TABLA ÚNICA
+    // =========================================================================
+    function buildInlineProtocolOptions(selectedKey) {
+      const tracerColors = {
+        fdg: { bg: "#dbeafe", fg: "#1e3a8a", dot: "🔵" },
+        psma: { bg: "#fee2e2", fg: "#991b1b", dot: "🔴" },
+        colina: { bg: "#dcfce7", fg: "#166534", dot: "🟢" },
+        otros: { bg: "#f1f5f9", fg: "#0f172a", dot: "⚫" }
+      };
+
+      return Object.entries(PROTOCOLS).map(([key, proto]) => {
+        const sel = key === selectedKey ? "selected" : "";
+        const c = tracerColors[proto.tracer] || tracerColors.otros;
+        return `<option value="${key}" ${sel} style="background:${c.bg}; color:${c.fg}; font-weight:700;">${c.dot} ${escapeHtml(proto.name)}</option>`;
+      }).join("");
+    }
+
+    function ensureBoxPatientAndSave(boxNum, field, value) {
+      const existing = patients.find(p => Number(p.box) === Number(boxNum) && p.flowState !== "done");
+      if (existing) {
+        updatePatientInline(existing.id, field, value);
+        return;
+      }
+
+      const defaultInj = getSuggestedInjectionTime();
+      const protoKey = field === "protocolKey" && PROTOCOLS[value] ? value : "fdg_wb";
+      const proto = PROTOCOLS[protoKey];
+
+      const newP = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name: field === "name" ? value.trim() : "",
+        box: Number(boxNum),
+        protocolKey: protoKey,
+        protocolName: proto.short,
+        tracer: proto.tracer,
+        delay1: proto.delay1,
+        dur1: proto.dur1,
+        delay2: proto.delay2,
+        dur2: proto.dur2,
+        notes: field === "notes" ? value.trim() : "",
+        diaper: field === "diaper" ? Boolean(value) : false,
+        injTime: field === "injTime" ? (value || defaultInj) : defaultInj,
+        flowState: "wait"
+      };
+
+      patients.push(newP);
+      saveToStorage();
+      renderAll();
+    }
+
+    function updatePatientInline(id, field, value) {
+      const p = patients.find(item => item.id === id);
+      if (!p) return;
+
+      if (field === "protocolKey") {
+        const proto = PROTOCOLS[value];
+        if (!proto) return;
+        p.protocolKey = value;
+        p.protocolName = proto.short;
+        p.tracer = proto.tracer;
+        p.delay1 = proto.delay1;
+        p.dur1 = proto.dur1;
+        p.delay2 = proto.delay2;
+        p.dur2 = proto.dur2;
+      } else if (field === "name") {
+        p.name = value;
+      } else if (field === "injTime") {
+        if (!value) return;
+        p.injTime = value;
+      } else if (field === "notes") {
+        p.notes = value;
+      } else if (field === "diaper") {
+        p.diaper = Boolean(value);
+      }
+
+      saveToStorage();
+      renderAll();
+    }
+
+    function getSuggestedInjectionTime() {
+      if (patients.length > 0) {
+        const sorted = [...patients].sort((a, b) => timeToMin(a.injTime) - timeToMin(b.injTime));
+        return minToTime(timeToMin(sorted[sorted.length - 1].injTime) + 20);
+      }
+      const now = new Date();
+      const mins = Math.ceil(now.getMinutes() / 5) * 5;
+      return minToTime(now.getHours() * 60 + mins);
+    }
+
+    function addExtraPatientRow() {
+      const proto = PROTOCOLS.fdg_wb;
+      const newP = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name: "Nuevo paciente",
+        box: 0,
+        protocolKey: "fdg_wb",
+        protocolName: proto.short,
+        tracer: proto.tracer,
+        delay1: proto.delay1,
+        dur1: proto.dur1,
+        delay2: null,
+        dur2: null,
+        notes: "",
+        diaper: false,
+        injTime: getSuggestedInjectionTime(),
+        flowState: "wait"
+      };
+      patients.push(newP);
+      saveToStorage();
+      renderAll();
+      showToast("➕ Fila añadida en 'Otros turnos / Directo a Sala'");
+    }
+
+    function openMobileAdd() {
+      setTool("pointer");
+      const firstEmptyBox = [1, 2, 3, 4].find(b => !patients.some(p => Number(p.box) === b && p.flowState !== "done"));
+      if (firstEmptyBox) {
+        const el = document.getElementById(`inline-name-box-${firstEmptyBox}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => el.focus(), 200);
+          return;
+        }
+      }
+      addExtraPatientRow();
     }
 
     function resizeCanvasPreserveInk() {
@@ -2160,683 +2681,7 @@
     }
 
     // =========================================================================
-    // 2. UTILIDADES DE TIEMPO E INTERVALOS ABIERTOS [inicio, fin)
-    // =========================================================================
-    function timeToMin(str) {
-      if (!str || !str.includes(":")) return 0;
-      const [h, m] = str.split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function minToTime(totalMin) {
-      const wrapped = ((totalMin % 1440) + 1440) % 1440;
-      const h = Math.floor(wrapped / 60);
-      const m = wrapped % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-    }
-
-    function getCurrentMinutes() {
-      const now = new Date();
-      return now.getHours() * 60 + now.getMinutes();
-    }
-
-    // 16:20 fin -> 16:20 inicio NO es conflicto (intervalos semiabiertos)
-    function intervalsOverlap(startA, endA, startB, endB, buffer = 0) {
-      return startA < (endB + buffer) && (endA + buffer) > startB;
-    }
-
-    function computeSchedule(p) {
-      const inj = timeToMin(p.injTime);
-      const img1Start = inj + Number(p.delay1);
-      const img1End = img1Start + Number(p.dur1);
-
-      const hasPhase2 = p.delay2 !== null && p.delay2 !== undefined && Number(p.dur2) > 0;
-      const img2Start = hasPhase2 ? inj + Number(p.delay2) : null;
-      const img2End = hasPhase2 ? img2Start + Number(p.dur2) : null;
-
-      const machineSlots = [
-        { phase: 1, start: img1Start, end: img1End, label: hasPhase2 ? "1ª Img" : "Adquisición" }
-      ];
-      if (hasPhase2) {
-        machineSlots.push({ phase: 2, start: img2Start, end: img2End, label: "2ª Img / Tardía" });
-      }
-
-      const boxSlots = [];
-      const boxNum = Number(p.box);
-      const isCompleted = p.flowState === "done";
-      if (!isCompleted && boxNum >= 1 && boxNum <= 4) {
-        if (img1Start > inj) {
-          boxSlots.push({ box: boxNum, start: inj, end: img1Start, label: "Reposo 1ª" });
-        }
-        if (hasPhase2 && img2Start > img1End) {
-          boxSlots.push({ box: boxNum, start: img1End, end: img2Start, label: "Reposo 2ª" });
-        }
-      }
-
-      const finalEnd = hasPhase2 ? img2End : img1End;
-
-      return {
-        ...p,
-        flowState: p.flowState || "wait",
-        injMin: inj,
-        img1Start,
-        img1End,
-        hasPhase2,
-        img2Start,
-        img2End,
-        finalEnd,
-        machineSlots,
-        boxSlots
-      };
-    }
-
-    // =========================================================================
-    // 3. DETECCIÓN DE SOLAPAMIENTOS EN MÁQUINA Y BOXES
-    // =========================================================================
-    function analyzeAll(list) {
-      const computed = list.map(computeSchedule);
-      const machineConflicts = [];
-      const boxConflicts = [];
-      const alertsById = {};
-
-      computed.forEach(p => {
-        alertsById[p.id] = { machine: [], box: [] };
-      });
-
-      for (let i = 0; i < computed.length; i++) {
-        for (let j = i + 1; j < computed.length; j++) {
-          const a = computed[i];
-          const b = computed[j];
-
-          for (const sA of a.machineSlots) {
-            for (const sB of b.machineSlots) {
-              if (intervalsOverlap(sA.start, sA.end, sB.start, sB.end, machineBuffer)) {
-                alertsById[a.id].machine.push(`Pisa máquina con ${b.name} (${minToTime(sB.start)}-${minToTime(sB.end)})`);
-                alertsById[b.id].machine.push(`Pisa máquina con ${a.name} (${minToTime(sA.start)}-${minToTime(sA.end)})`);
-                machineConflicts.push({ pA: a, slotA: sA, pB: b, slotB: sB });
-              }
-            }
-          }
-
-          if (a.flowState !== "done" && b.flowState !== "done" && Number(a.box) >= 1 && Number(a.box) === Number(b.box)) {
-            for (const bA of a.boxSlots) {
-              for (const bB of b.boxSlots) {
-                if (intervalsOverlap(bA.start, bA.end, bB.start, bB.end, 0)) {
-                  alertsById[a.id].box.push(`Coincide en Box ${a.box} con ${b.name}`);
-                  alertsById[b.id].box.push(`Coincide en Box ${b.box} con ${a.name}`);
-                  boxConflicts.push({ pA: a, pB: b, box: a.box });
-                }
-              }
-            }
-          }
-        }
-      }
-
-      return { computed, machineConflicts, boxConflicts, alertsById };
-    }
-
-    // =========================================================================
-    // 4. BUSCADOR AUTOMÁTICO DEL 1ER HUECO LIBRE (MÁQUINA + BOXES)
-    // =========================================================================
-    function getDraftConfig() {
-      const protoKey = document.getElementById("protocolSelect").value;
-      const proto = PROTOCOLS[protoKey];
-      const addLate = document.getElementById("addLateCheck").checked;
-
-      let delay1 = proto.delay1;
-      let dur1 = proto.dur1;
-      let delay2 = null;
-      let dur2 = null;
-
-      if (protoKey === "custom") {
-        delay1 = Math.max(0, Number(document.getElementById("manDelay1").value) || 0);
-        dur1 = Math.max(1, Number(document.getElementById("manDur1").value) || 10);
-        const d2 = Number(document.getElementById("manDelay2").value) || 0;
-        const du2 = Number(document.getElementById("manDur2").value) || 0;
-        if (d2 > 0 && du2 > 0) {
-          delay2 = d2;
-          dur2 = du2;
-        }
-      } else if (addLate) {
-        delay2 = Math.max(15, Number(document.getElementById("lateDelayInput").value) || 120);
-        dur2 = Math.max(1, Number(document.getElementById("lateDurInput").value) || 10);
-      }
-
-      return { protoKey, proto, delay1, dur1, delay2, dur2 };
-    }
-
-    function findFreeBox(injMin, cfg, existingComputed, ignoreId = null) {
-      const dummy = computeSchedule({
-        id: "__draft__",
-        box: 1,
-        injTime: minToTime(injMin),
-        delay1: cfg.delay1,
-        dur1: cfg.dur1,
-        delay2: cfg.delay2,
-        dur2: cfg.dur2
-      });
-
-      if (dummy.boxSlots.length === 0) return 0;
-
-      for (let b = 1; b <= 4; b++) {
-        let free = true;
-        for (const other of existingComputed) {
-          if (other.id === ignoreId || other.flowState === "done" || Number(other.box) !== b) continue;
-          for (const ds of dummy.boxSlots) {
-            for (const os of other.boxSlots) {
-              if (intervalsOverlap(ds.start, ds.end, os.start, os.end, 0)) {
-                free = false;
-                break;
-              }
-            }
-            if (!free) break;
-          }
-          if (!free) break;
-        }
-        if (free) return b;
-      }
-      return null;
-    }
-
-    function isMachineFree(injMin, cfg, existingComputed, ignoreId = null) {
-      const dummy = computeSchedule({
-        id: "__draft__",
-        box: 1,
-        injTime: minToTime(injMin),
-        delay1: cfg.delay1,
-        dur1: cfg.dur1,
-        delay2: cfg.delay2,
-        dur2: cfg.dur2
-      });
-
-      for (const other of existingComputed) {
-        if (other.id === ignoreId) continue;
-        for (const ds of dummy.machineSlots) {
-          for (const os of other.machineSlots) {
-            if (intervalsOverlap(ds.start, ds.end, os.start, os.end, machineBuffer)) {
-              return false;
-            }
-          }
-        }
-      }
-      return true;
-    }
-
-    function suggestNextSlot() {
-      const cfg = getDraftConfig();
-      const editId = document.getElementById("editId").value || null;
-      const existingComputed = patients.map(computeSchedule);
-      const baseMin = timeToMin(document.getElementById("injTime").value) || 8 * 60;
-
-      let bestInj = null;
-      let bestBox = null;
-      let fallbackInj = null;
-
-      for (let t = baseMin; t <= 22 * 60; t += 5) {
-        if (isMachineFree(t, cfg, existingComputed, editId)) {
-          if (fallbackInj === null) fallbackInj = t;
-          const fb = findFreeBox(t, cfg, existingComputed, editId);
-          if (fb !== null) {
-            bestInj = t;
-            bestBox = fb;
-            break;
-          }
-        }
-      }
-
-      if (bestInj !== null) {
-        document.getElementById("injTime").value = minToTime(bestInj);
-        document.getElementById("boxSelect").value = String(bestBox);
-        showToast(`⚡ Hueco libre: Iny. ${minToTime(bestInj)} en ${bestBox === 0 ? "Sala" : "BOX " + bestBox}`);
-      } else if (fallbackInj !== null) {
-        document.getElementById("injTime").value = minToTime(fallbackInj);
-        showToast(`⚠️ Máquina libre a las ${minToTime(fallbackInj)}, pero los 4 boxes estarán ocupados`);
-      } else {
-        showToast("❌ No quedan huecos libres hoy antes de las 22:00");
-      }
-
-      updateLivePreview();
-    }
-
-    // =========================================================================
-    // 5. INTERFAZ DEL FORMULARIO Y VISTA PREVIA DEL NUEVO PACIENTE
-    // =========================================================================
-    function openMobileAdd() {
-      setTool("pointer");
-      toggleFormPanel(true);
-      document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => document.getElementById("patientName").focus(), 200);
-    }
-
-    function toggleFormPanel(forceOpen = null) {
-      const panel = document.getElementById("formPanel");
-      const btn = document.getElementById("drawerToggleBtn");
-      const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains("collapsed");
-      if (shouldOpen) {
-        panel.classList.remove("collapsed");
-        if (btn) btn.textContent = "Ocultar ▲";
-      } else {
-        panel.classList.add("collapsed");
-        if (btn) btn.textContent = "Abrir ▼";
-      }
-      setTimeout(resizeCanvasPreserveInk, 50);
-    }
-
-    function onProtocolChange() {
-      const protoKey = document.getElementById("protocolSelect").value;
-      const proto = PROTOCOLS[protoKey];
-
-      const lateWrap = document.getElementById("lateOptionWrapper");
-      const lateCheck = document.getElementById("addLateCheck");
-      const latePanel = document.getElementById("lateConfigPanel");
-
-      if (protoKey === "custom") {
-        lateWrap.style.display = "none";
-        lateCheck.checked = false;
-        latePanel.classList.remove("visible");
-      } else {
-        lateWrap.style.display = "flex";
-        if (proto.delay2 !== null && proto.dur2 > 0) {
-          lateCheck.checked = true;
-          document.getElementById("lateDelayInput").value = proto.delay2;
-          document.getElementById("lateDurInput").value = proto.dur2;
-          latePanel.classList.add("visible");
-        } else {
-          lateCheck.checked = false;
-          document.getElementById("lateDelayInput").value = 120;
-          document.getElementById("lateDurInput").value = proto.lateDur || 10;
-          latePanel.classList.remove("visible");
-        }
-      }
-
-      syncLateExactFromDelay();
-      document.getElementById("manualFields").style.display = protoKey === "custom" ? "grid" : "none";
-      document.getElementById("protocolSummary").innerHTML = `<strong>${proto.name}:</strong> ${proto.prep}`;
-
-      updateLivePreview();
-    }
-
-    function onLateCheckboxToggle() {
-      const checked = document.getElementById("addLateCheck").checked;
-      const latePanel = document.getElementById("lateConfigPanel");
-      if (checked) {
-        latePanel.classList.add("visible");
-        syncLateExactFromDelay();
-      } else {
-        latePanel.classList.remove("visible");
-      }
-      updateLivePreview();
-    }
-
-    function setFormLateDelay(mins) {
-      document.getElementById("lateDelayInput").value = mins;
-      syncLateExactFromDelay();
-    }
-
-    function setFormLateDur(mins) {
-      document.getElementById("lateDurInput").value = mins;
-      updateLivePreview();
-    }
-
-    function syncLateExactFromDelay() {
-      const injMin = timeToMin(document.getElementById("injTime").value || "15:00");
-      const delay = Number(document.getElementById("lateDelayInput").value) || 0;
-      document.getElementById("lateExactTimeInput").value = minToTime(injMin + delay);
-      updateLivePreview();
-    }
-
-    function syncLateDelayFromExact() {
-      const injMin = timeToMin(document.getElementById("injTime").value || "15:00");
-      const targetMin = timeToMin(document.getElementById("lateExactTimeInput").value);
-      let diff = targetMin - injMin;
-      if (diff < 0) diff += 1440;
-      document.getElementById("lateDelayInput").value = diff;
-      updateLivePreview();
-    }
-
-    function updateLivePreview() {
-      const cfg = getDraftConfig();
-      const injStr = document.getElementById("injTime").value || "15:00";
-      const editId = document.getElementById("editId").value || null;
-      const boxChoice = document.getElementById("boxSelect").value;
-      const existingComputed = patients.map(computeSchedule);
-
-      let resolvedBox = boxChoice;
-      let allBoxesBusy = false;
-      if (boxChoice === "auto") {
-        const autoB = findFreeBox(timeToMin(injStr), cfg, existingComputed, editId);
-        if (autoB === null) {
-          resolvedBox = 1;
-          allBoxesBusy = true;
-        } else {
-          resolvedBox = autoB;
-        }
-      }
-
-      const draft = computeSchedule({
-        id: editId || "__draft__",
-        name: document.getElementById("patientName").value.trim() || "Nuevo paciente",
-        box: Number(resolvedBox),
-        injTime: injStr,
-        delay1: cfg.delay1,
-        dur1: cfg.dur1,
-        delay2: cfg.delay2,
-        dur2: cfg.dur2
-      });
-
-      const machineHits = [];
-      const boxHits = [];
-
-      for (const other of existingComputed) {
-        if (other.id === editId) continue;
-        for (const ds of draft.machineSlots) {
-          for (const os of other.machineSlots) {
-            if (intervalsOverlap(ds.start, ds.end, os.start, os.end, machineBuffer)) {
-              machineHits.push(`pisarías a <b>${escapeHtml(other.name)}</b> (${minToTime(os.start)}-${minToTime(os.end)})`);
-            }
-          }
-        }
-        if (other.flowState !== "done" && Number(draft.box) >= 1 && Number(other.box) === Number(draft.box)) {
-          for (const db of draft.boxSlots) {
-            for (const ob of other.boxSlots) {
-              if (intervalsOverlap(db.start, db.end, ob.start, ob.end, 0)) {
-                boxHits.push(`<b>BOX ${draft.box}</b> ocupado por <b>${escapeHtml(other.name)}</b>`);
-              }
-            }
-          }
-        }
-      }
-
-      const el = document.getElementById("livePreview");
-      const phaseTxt = draft.hasPhase2
-        ? `1ª Img: <b>${minToTime(draft.img1Start)}–${minToTime(draft.img1End)}</b> · 2ª Img: <b>${minToTime(draft.img2Start)}–${minToTime(draft.img2End)}</b>`
-        : `Máquina PET: <b>${minToTime(draft.img1Start)}–${minToTime(draft.img1End)}</b>`;
-
-      if (machineHits.length > 0) {
-        el.className = "draft-preview-banner conflict";
-        el.innerHTML = `
-          <div>
-            <strong>👁️ VISTA PREVIA FORMULARIO (Aún sin guardar):</strong> ${phaseTxt}<br>
-            <span style="font-size:0.8rem;">⛔ Si inyectas a las <b>${injStr}</b>, ${machineHits.join(" y ")}.</span>
-          </div>
-          <button type="button" class="btn btn-blue btn-sm" onclick="suggestNextSlot()">
-            ⚡ Ajustar al 1er hueco libre
-          </button>
-        `;
-      } else if (allBoxesBusy || boxHits.length > 0) {
-        el.className = "draft-preview-banner warn";
-        el.innerHTML = `
-          <div>
-            <strong>👁️ VISTA PREVIA FORMULARIO:</strong> ${phaseTxt}<br>
-            <span style="font-size:0.8rem;">⚠️ Máquina libre, pero ${allBoxesBusy ? "los 4 Boxes están llenos en ese tramo" : boxHits.join(" y ")}.</span>
-          </div>
-          <button type="button" class="btn btn-blue btn-sm" onclick="suggestNextSlot()">
-            ⚡ Buscar box + hueco libre
-          </button>
-        `;
-      } else {
-        el.className = "draft-preview-banner ok";
-        const boxLabel = Number(draft.box) === 0 ? "Directo Sala" : `BOX ${draft.box} libre`;
-        el.innerHTML = `
-          <div>
-            <strong>✅ VISTA PREVIA FORMULARIO (${boxLabel}):</strong> ${phaseTxt}
-          </div>
-        `;
-      }
-    }
-
-    // =========================================================================
-    // 6. CRUD Y ACCIONES RÁPIDAS (-5'/+5', ESTADO CÍCLICO, +TARDÍA 120')
-    // =========================================================================
-    function savePatient() {
-      const nameInput = document.getElementById("patientName");
-      const name = nameInput.value.trim();
-      if (!name) {
-        nameInput.focus();
-        showToast("⚠️ Escribe el nombre del paciente");
-        return;
-      }
-
-      const injTime = document.getElementById("injTime").value;
-      if (!injTime) {
-        showToast("⚠️ Indica hora de inyección");
-        return;
-      }
-
-      const editId = document.getElementById("editId").value || null;
-      const cfg = getDraftConfig();
-      const boxChoice = document.getElementById("boxSelect").value;
-      const existingComputed = patients.map(computeSchedule);
-
-      let finalBox = 1;
-      if (boxChoice === "auto") {
-        const fb = findFreeBox(timeToMin(injTime), cfg, existingComputed, editId);
-        finalBox = fb !== null ? fb : 1;
-      } else {
-        finalBox = Number(boxChoice);
-      }
-
-      const prevObj = editId ? patients.find(x => x.id === editId) : null;
-
-      const obj = {
-        id: editId || ("p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)),
-        name,
-        box: finalBox,
-        protocolKey: cfg.protoKey,
-        protocolName: cfg.proto.short,
-        tracer: cfg.proto.tracer,
-        delay1: cfg.delay1,
-        dur1: cfg.dur1,
-        delay2: cfg.delay2,
-        dur2: cfg.dur2,
-        notes: document.getElementById("patientNotes").value.trim(),
-        injTime,
-        flowState: prevObj ? (prevObj.flowState || "wait") : "wait"
-      };
-
-      if (editId) {
-        const idx = patients.findIndex(x => x.id === editId);
-        if (idx !== -1) patients[idx] = obj;
-        showToast(`🖊️ Actualizado: ${name}`);
-      } else {
-        patients.push(obj);
-        showToast(`🖊️ Apuntado en ${finalBox === 0 ? "Sala" : "BOX " + finalBox}: ${name}`);
-      }
-
-      saveToStorage();
-      resetForm();
-      if (window.innerWidth < 768) toggleFormPanel(false);
-      renderAll();
-    }
-
-    function nudgePatientInj(id, deltaMin) {
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-      const nextMin = timeToMin(p.injTime) + deltaMin;
-      p.injTime = minToTime(nextMin);
-      saveToStorage();
-      renderAll();
-      showToast(`🕒 ${p.name}: Inyección ${deltaMin > 0 ? "+" : ""}${deltaMin}' → ${p.injTime}`);
-    }
-
-    function cycleFlowState(id) {
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-      const curIdx = FLOW_STATES.findIndex(s => s.key === (p.flowState || "wait"));
-      const next = FLOW_STATES[(curIdx + 1) % FLOW_STATES.length];
-      p.flowState = next.key;
-      saveToStorage();
-      renderAll();
-      showToast(`${p.name}: ${next.label}`);
-    }
-
-    function assignToBoxQuick(boxNum) {
-      setTool("pointer");
-      toggleFormPanel(true);
-      document.getElementById("boxSelect").value = String(boxNum);
-      updateLivePreview();
-      document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      setTimeout(() => document.getElementById("patientName").focus(), 180);
-    }
-
-    function editPatient(id) {
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-
-      setTool("pointer");
-      toggleFormPanel(true);
-      document.getElementById("editId").value = p.id;
-      document.getElementById("drawerHeading").innerHTML = `<span>✏️ Editando: ${escapeHtml(p.name)}</span>`;
-      document.getElementById("cancelEditBtn").style.display = "inline-flex";
-      document.getElementById("savePatientBtn").textContent = "💾 Guardar cambios";
-
-      document.getElementById("patientName").value = p.name;
-      document.getElementById("boxSelect").value = String(p.box);
-      document.getElementById("protocolSelect").value = p.protocolKey || "custom";
-      document.getElementById("injTime").value = p.injTime;
-      document.getElementById("patientNotes").value = p.notes || "";
-
-      onProtocolChange();
-
-      const has2 = p.delay2 !== null && Number(p.dur2) > 0;
-      if (p.protocolKey === "custom") {
-        document.getElementById("manDelay1").value = p.delay1;
-        document.getElementById("manDur1").value = p.dur1;
-        document.getElementById("manDelay2").value = p.delay2 || 0;
-        document.getElementById("manDur2").value = p.dur2 || 10;
-      } else {
-        document.getElementById("addLateCheck").checked = has2;
-        const latePanel = document.getElementById("lateConfigPanel");
-        if (has2) {
-          document.getElementById("lateDelayInput").value = p.delay2;
-          document.getElementById("lateDurInput").value = p.dur2;
-          latePanel.classList.add("visible");
-          syncLateExactFromDelay();
-        } else {
-          latePanel.classList.remove("visible");
-        }
-      }
-
-      updateLivePreview();
-      document.getElementById("formPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    // Modal rápido de Imagen Tardía Variable sobre la marcha en la pizarra
-    function openLateModal(id) {
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-
-      setTool("pointer");
-      document.getElementById("lateModalPatientId").value = p.id;
-      document.getElementById("lateModalTitle").textContent = `⏱️ 2ª Imagen / Tardía · ${p.name}`;
-      document.getElementById("lateModalSubtitle").textContent =
-        `Inyección a las ${p.injTime} · 1ª Imagen: ${minToTime(timeToMin(p.injTime) + Number(p.delay1))} - ${minToTime(timeToMin(p.injTime) + Number(p.delay1) + Number(p.dur1))}`;
-
-      const has2 = p.delay2 !== null && Number(p.dur2) > 0;
-      const defaultDelay = has2 ? Number(p.delay2) : 120;
-      const defaultDur = has2 ? Number(p.dur2) : (PROTOCOLS[p.protocolKey]?.lateDur || 10);
-
-      document.getElementById("modalLateDelay").value = defaultDelay;
-      document.getElementById("modalLateDur").value = defaultDur;
-      document.getElementById("modalRemoveLateBtn").style.display = has2 ? "inline-flex" : "none";
-      syncModalExactFromDelay();
-
-      document.getElementById("lateQuickModal").classList.add("open");
-    }
-
-    function closeLateModal() {
-      document.getElementById("lateQuickModal").classList.remove("open");
-    }
-
-    function setModalLateDelay(mins) {
-      document.getElementById("modalLateDelay").value = mins;
-      syncModalExactFromDelay();
-    }
-
-    function setModalLateDur(mins) {
-      document.getElementById("modalLateDur").value = mins;
-    }
-
-    function syncModalExactFromDelay() {
-      const id = document.getElementById("lateModalPatientId").value;
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-      const injMin = timeToMin(p.injTime);
-      const delay = Number(document.getElementById("modalLateDelay").value) || 0;
-      document.getElementById("modalLateExact").value = minToTime(injMin + delay);
-    }
-
-    function syncModalDelayFromExact() {
-      const id = document.getElementById("lateModalPatientId").value;
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-      const injMin = timeToMin(p.injTime);
-      const targetMin = timeToMin(document.getElementById("modalLateExact").value);
-      let diff = targetMin - injMin;
-      if (diff < 0) diff += 1440;
-      document.getElementById("modalLateDelay").value = diff;
-    }
-
-    function applyLateFromModal() {
-      const id = document.getElementById("lateModalPatientId").value;
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-
-      const delay2 = Math.max(10, Number(document.getElementById("modalLateDelay").value) || 120);
-      const dur2 = Math.max(1, Number(document.getElementById("modalLateDur").value) || 10);
-
-      p.delay2 = delay2;
-      p.dur2 = dur2;
-      saveToStorage();
-      closeLateModal();
-      renderAll();
-      showToast(`⏱️ ${p.name}: 2ª imagen a +${delay2}' (${dur2}' en máquina)`);
-    }
-
-    function removeLateFromModal() {
-      const id = document.getElementById("lateModalPatientId").value;
-      const p = patients.find(item => item.id === id);
-      if (!p) return;
-
-      p.delay2 = null;
-      p.dur2 = null;
-      saveToStorage();
-      closeLateModal();
-      renderAll();
-      showToast(`Quitada 2ª imagen a ${p.name}`);
-    }
-
-    function deletePatient(id) {
-      const p = patients.find(item => item.id === id);
-      patients = patients.filter(item => item.id !== id);
-      if (document.getElementById("editId").value === id) resetForm();
-      saveToStorage();
-      renderAll();
-      if (p) showToast(`🧽 Borrado de pizarra: ${p.name}`);
-    }
-
-    function resetForm() {
-      document.getElementById("editId").value = "";
-      document.getElementById("drawerHeading").innerHTML = `<span>🖊️ Apuntar Nuevo Paciente / Buscar 1er Hueco Libre</span>`;
-      document.getElementById("cancelEditBtn").style.display = "none";
-      document.getElementById("savePatientBtn").textContent = "🖊️ Escribir en Pizarra";
-
-      document.getElementById("patientName").value = "";
-      document.getElementById("boxSelect").value = "auto";
-      document.getElementById("patientNotes").value = "";
-      document.getElementById("addLateCheck").checked = false;
-
-      if (patients.length > 0) {
-        const sorted = [...patients].sort((a, b) => timeToMin(a.injTime) - timeToMin(b.injTime));
-        const lastInj = timeToMin(sorted[sorted.length - 1].injTime);
-        document.getElementById("injTime").value = minToTime(lastInj + 20);
-      }
-
-      onProtocolChange();
-    }
-
-    // =========================================================================
-    // 7. RENDERIZADO DE PIZARRA, INDICADORES Y CRONOGRAMA HORIZONTAL
+    // 7. RENDERIZADO DE PIZARRA (ÚNICA TABLA DIRECTA) E INDICADORES
     // =========================================================================
     function renderAll() {
       patients.sort((a, b) => timeToMin(a.injTime) - timeToMin(b.injTime));
@@ -2845,8 +2690,6 @@
       renderStatusStrip(analysis);
       renderBoardAlerts(analysis);
       renderPhysicalBoard(analysis);
-      renderTimeline(analysis);
-      updateLivePreview();
       setTimeout(resizeCanvasPreserveInk, 40);
     }
 
@@ -2983,12 +2826,47 @@
                   <span class="box-num-label">BOX</span>
                   <div class="box-num-big">${boxNum}</div>
                 </div>
-                <button class="btn btn-sm no-print" style="margin-top:4px;" onclick="assignToBoxQuick(${boxNum})">+ Asignar</button>
               </div>
-              <div class="board-cell" style="grid-column: span 6;">
-                <div class="empty-box-hint">
-                  <span>Box ${boxNum} libre · Listo para asignar paciente</span>
+
+              <div class="board-cell">
+                <input type="text"
+                       id="inline-name-box-${boxNum}"
+                       class="inline-board-input"
+                       placeholder="Escribir paciente..."
+                       onchange="if(this.value.trim()) ensureBoxPatientAndSave(${boxNum}, 'name', this.value)" />
+                <select class="inline-board-select sel-fdg"
+                        aria-label="Protocolo Box ${boxNum}"
+                        onchange="ensureBoxPatientAndSave(${boxNum}, 'protocolKey', this.value)">
+                  ${buildInlineProtocolOptions("fdg_wb")}
+                </select>
+              </div>
+
+              <div class="mobile-times-grid">
+                <div class="board-cell time-block-inner">
+                  <span class="mobile-col-lbl">Inyección</span>
+                  <div class="inj-cell-wrap">
+                    <input type="time"
+                           class="inline-time-input"
+                           value="${getSuggestedInjectionTime()}"
+                           onchange="ensureBoxPatientAndSave(${boxNum}, 'injTime', this.value)" />
+                  </div>
                 </div>
+                <div class="board-cell time-block-inner">
+                  <span class="mobile-col-lbl">1ª Imagen</span>
+                  <div class="marker-time-big" style="color:#cbd5e1;">—</div>
+                </div>
+                <div class="board-cell time-block-inner">
+                  <span class="mobile-col-lbl">2ª / Tardía</span>
+                  <div class="marker-time-big" style="color:#cbd5e1;">—</div>
+                </div>
+              </div>
+
+              <div class="board-cell no-print" style="align-items:center;">
+                <span style="font-size:0.74rem; color:#94a3b8; font-weight:700;">Libre</span>
+              </div>
+
+              <div class="board-cell no-print" style="align-items:center;">
+                <span style="font-size:0.72rem; color:#cbd5e1;">—</span>
               </div>
             </div>
           `;
@@ -3003,7 +2881,7 @@
         extraPatients.sort((a, b) => a.injMin - b.injMin);
         extraArea.innerHTML = `
           <div style="font-family:var(--font-marker); font-size:1.25rem; color:#475569; margin-bottom:0.4rem;">
-            📌 Lista de Espera / Turnos Secuenciales o Directo a Sala (${extraPatients.length})
+            📌 Otros turnos / Directo a Sala (${extraPatients.length})
           </div>
           <div class="physical-board-wrapper" style="margin-bottom:0;">
             ${extraPatients.map(p => buildPatientBoardRowHtml(p, p.box, analysis.alertsById[p.id], nowMin)).join("")}
@@ -3021,6 +2899,7 @@
       const hasConflict = alerts.machine.length > 0 || alerts.box.length > 0;
       const rowCls = hasConflict ? "has-conflict" : isDone ? "is-completed" : isMachine ? "is-active-machine" : "";
       const flowObj = FLOW_STATES.find(s => s.key === p.flowState) || FLOW_STATES[0];
+      const tracerCls = `sel-${p.tracer || "otros"}`;
 
       return `
         <div class="box-slot-row ${rowCls}">
@@ -3032,10 +2911,26 @@
           </div>
 
           <div class="board-cell">
-            <div class="marker-patient-name">${escapeHtml(p.name)}</div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:2px;">
-              <span class="proto-badge badge-${p.tracer}">${escapeHtml(p.protocolName)}</span>
-              ${p.notes ? `<span style="font-size:0.78rem; color:#334155; font-weight:700;">· ${escapeHtml(p.notes)}</span>` : ""}
+            <input type="text"
+                   class="inline-board-input"
+                   value="${escapeHtml(p.name)}"
+                   placeholder="Nombre / iniciales..."
+                   onchange="updatePatientInline('${p.id}', 'name', this.value)" />
+            <select class="inline-board-select ${tracerCls}"
+                    aria-label="Protocolo ${escapeHtml(p.name)}"
+                    onchange="updatePatientInline('${p.id}', 'protocolKey', this.value)">
+              ${buildInlineProtocolOptions(p.protocolKey || "fdg_wb")}
+            </select>
+            <div class="inline-meta-row">
+              <input type="text"
+                     class="inline-note-input"
+                     value="${escapeHtml(p.notes || "")}"
+                     placeholder="+ Nota (ej. Furosemida, glucemia...)"
+                     onchange="updatePatientInline('${p.id}', 'notes', this.value)" />
+              <label class="diaper-pill no-print ${p.diaper ? "checked" : ""}" title="Marcar si el paciente lleva pañal">
+                <input type="checkbox" ${p.diaper ? "checked" : ""} onchange="updatePatientInline('${p.id}', 'diaper', this.checked)" />
+                <span>🧷 Pañal</span>
+              </label>
             </div>
             ${alerts.machine.map(m => `<div style="font-size:0.75rem; color:var(--marker-red); font-weight:800; margin-top:3px;">⛔ ${m}</div>`).join("")}
             ${alerts.box.map(b => `<div style="font-size:0.75rem; color:#b45309; font-weight:800; margin-top:3px;">⚠️ ${b}</div>`).join("")}
@@ -3045,7 +2940,10 @@
             <div class="board-cell time-block-inner">
               <span class="mobile-col-lbl">Inyección</span>
               <div class="inj-cell-wrap">
-                <div class="marker-time-big">${p.injTime}</div>
+                <input type="time"
+                       class="inline-time-input"
+                       value="${p.injTime}"
+                       onchange="updatePatientInline('${p.id}', 'injTime', this.value)" />
                 <div class="nudge-mini-row no-print">
                   <button type="button" class="nudge-chip" onclick="nudgePatientInj('${p.id}', -5)" title="Adelantar 5 min">-5'</button>
                   <button type="button" class="nudge-chip" onclick="nudgePatientInj('${p.id}', 5)" title="Retrasar 5 min">+5'</button>
@@ -3082,7 +2980,6 @@
             <button class="btn btn-sm ${p.hasPhase2 ? "btn-red" : ""}" onclick="openLateModal('${p.id}')" title="Configurar o modificar 2ª imagen / tardía variable">
               ${p.hasPhase2 ? "⏱️ 2ª Img" : "+ Tardía"}
             </button>
-            <button class="btn btn-sm" onclick="editPatient('${p.id}')" title="Editar paciente">✏️</button>
             <button class="btn btn-red btn-sm" onclick="deletePatient('${p.id}')" title="Borrar de pizarra">🧽</button>
           </div>
         </div>
@@ -3291,7 +3188,7 @@
         return;
       }
       const computed = patients.map(computeSchedule);
-      const header = ["BOX", "PACIENTE", "PROTOCOLO", "INYECCION", "INICIO_1_IMG", "FIN_1_IMG", "INICIO_2_IMG", "FIN_2_IMG", "ESTADO", "NOTAS"];
+      const header = ["BOX", "PACIENTE", "PROTOCOLO", "INYECCION", "INICIO_1_IMG", "FIN_1_IMG", "INICIO_2_IMG", "FIN_2_IMG", "PAÑAL", "ESTADO", "NOTAS"];
       const rows = computed.map(p => [
         p.box === 0 ? "SALA" : `BOX ${p.box}`,
         `"${p.name.replace(/"/g, '""')}"`,
@@ -3301,6 +3198,7 @@
         minToTime(p.img1End),
         p.hasPhase2 ? minToTime(p.img2Start) : "",
         p.hasPhase2 ? minToTime(p.img2End) : "",
+        p.diaper ? "SI" : "NO",
         p.flowState,
         `"${(p.notes || "").replace(/"/g, '""')}"`
       ]);
@@ -3380,10 +3278,6 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       loadFromStorage();
-      onProtocolChange();
-      if (window.innerWidth < 768) {
-        toggleFormPanel(false);
-      }
       renderAll();
       initFreehandCanvas();
       updateClock();
